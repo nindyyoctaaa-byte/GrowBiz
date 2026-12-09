@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizAI – Smart Business Analyst | Understand Your Business. Grow Smarter.</title>
+  <meta name="description" content="Platform AI untuk membantu UMKM dan usaha kecil menganalisis kondisi bisnis, mengelola keuangan, memahami penjualan, dan mendapatkan rekomendasi pengembangan usaha." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- SheetJS for Excel/CSV Import & Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      /* BizAI Brand Palette */
+      --primary-sage: #A8BDAA;
+      --dark-green: #405B49;
+      --dark-green-hover: #32493A;
+      --pale-sage: #E6EEE7;
+      --cream: #F5F3EC;
+      --white: #FFFFFF;
+      --lilac: #D8C9E8;
+      --purple: #806A9B;
+      --purple-hover: #6D5887;
+      --lilac-light: #F2EDF7;
+      --soft-peach: #F3C7B5;
+      --soft-peach-light: #FBECE6;
+      --primary-text: #34483D;
+      --secondary-text: #858C86;
+      --border: #E7E8E2;
+
+      /* Surface & Semantic Tokens */
+      --bg-app: var(--cream);
+      --bg-surface: var(--white);
+      --bg-subtle: #FAF9F5;
+      --shadow-soft: 0 4px 20px rgba(52, 72, 61, 0.05);
+      --shadow-md: 0 10px 30px rgba(52, 72, 61, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --sidebar-width: 264px;
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    body.dark-mode {
+      --bg-app: #161D19;
+      --bg-surface: #1E2722;
+      --bg-subtle: #25302A;
+      --primary-text: #EDF2EE;
+      --secondary-text: #9BA89E;
+      --border: #2E3B34;
+      --pale-sage: #25392D;
+      --lilac-light: #2B2435;
+      --soft-peach-light: #3A2923;
+      --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    body.dark-mode .card-revenue {
+      background-color: #23382B;
+      color: #EDF2EE;
+    }
+    body.dark-mode .card-profit {
+      background-color: #322840;
+      color: #EDF2EE;
+    }
+    body.dark-mode .card-expense {
+      background-color: #3D2B24;
+      color: #EDF2EE;
+    }
+    body.dark-mode .data-table th {
+      background-color: #25392D;
+      color: #EDF2EE;
+    }
+    body.dark-mode .data-table td {
+      background-color: var(--bg-surface);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-app);
+      color: var(--primary-text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, h5, h6, .font-heading {
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: var(--font-body);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.925rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--dark-green);
+      color: var(--white);
+    }
+    .btn-primary:hover {
+      background-color: var(--dark-green-hover);
+      box-shadow: 0 6px 16px rgba(64, 91, 73, 0.22);
+    }
+
+    .btn-ai {
+      background-color: var(--purple);
+      color: var(--white);
+    }
+    .btn-ai:hover {
+      background-color: var(--purple-hover);
+      box-shadow: 0 6px 16px rgba(128, 106, 155, 0.25);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--primary-text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background-color: var(--pale-sage);
+      border-color: var(--primary-sage);
+    }
+
+    .btn-lilac {
+      background-color: var(--lilac-light);
+      color: var(--purple);
+      border-color: var(--lilac);
+    }
+    .btn-lilac:hover {
+      background-color: var(--lilac);
+      color: #2E223B;
+    }
+
+    .btn-danger {
+      background-color: #FDECEA;
+      color: #B43C2E;
+      border-color: #F6C8C2;
+    }
+    .btn-danger:hover {
+      background-color: #FAD8D4;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.83rem;
+      border-radius: 10px;
+    }
+
+    .btn-icon {
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-sage {
+      background-color: var(--pale-sage);
+      color: var(--dark-green);
+    }
+    .badge-lilac {
+      background-color: var(--lilac-light);
+      color: var(--purple);
+      border: 1px solid var(--lilac);
+    }
+    .badge-peach {
+      background-color: var(--soft-peach-light);
+      color: #9A4A2E;
+      border: 1px solid var(--soft-peach);
+    }
+    .badge-demo {
+      background-color: var(--lilac);
+      color: #2D213B;
+    }
+
+    /* Brand Logo Component */
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--primary-text);
+      cursor: pointer;
+    }
+    .brand-logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background-color: var(--dark-green);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .brand-logo-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--lilac);
+      border: 2px solid var(--white);
+    }
+
+    /* =========================================================
+       LANDING PAGE STYLES
+       ========================================================= */
+    #landing-view {
+      background-color: var(--cream);
+      color: #34483D;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .landing-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(245, 243, 236, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .landing-nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+    }
+
+    .landing-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .landing-links a:hover {
+      color: var(--dark-green);
+    }
+
+    .landing-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-nav-toggle {
+      display: none;
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: #34483D;
+    }
+
+    .hero-section {
+      padding: 64px 0 80px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 4vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #34483D;
+      margin: 18px 0 20px;
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: #5B6860;
+      max-width: 540px;
+      margin-bottom: 32px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .hero-trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: #5B6860;
+    }
+    .hero-trust-pills span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Hero Mockup */
+    .hero-mockup {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(52, 72, 61, 0.09);
+    }
+
+    .mockup-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mockup-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .mockup-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .mockup-dots span:nth-child(1) { background: #F3C7B5; }
+    .mockup-dots span:nth-child(2) { background: #A8BDAA; }
+    .mockup-dots span:nth-child(3) { background: #D8C9E8; }
+
+    .mockup-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mockup-kpi {
+      padding: 14px;
+      border-radius: 14px;
+    }
+    .mockup-kpi small {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+    .mockup-kpi strong {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      margin-top: 4px;
+    }
+
+    .mockup-chart-box {
+      background: var(--cream);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .mockup-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 92px;
+      padding-top: 12px;
+    }
+    .mockup-bar-pair {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 100%;
+    }
+    .mockup-bar-pair div:first-child {
+      flex: 1;
+      background: var(--dark-green);
+      border-radius: 6px 6px 0 0;
+    }
+    .mockup-bar-pair div:last-child {
+      flex: 1;
+      background: var(--soft-peach);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .mockup-ai-box {
+      background: #F2EDF7;
+      border: 1px solid var(--lilac);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    /* Sections */
+    .landing-section {
+      padding: 76px 0;
+    }
+    .landing-section.bg-white {
+      background-color: var(--white);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 48px;
+    }
+    .section-header h2 {
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 800;
+      color: #34483D;
+      margin: 12px 0;
+    }
+    .section-header p {
+      color: #5B6860;
+      font-size: 1.02rem;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .pillar-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .pillar-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .feature-card h3 {
+      font-size: 1.15rem;
+      margin: 16px 0 8px;
+      color: #34483D;
+    }
+    .feature-card p {
+      font-size: 0.93rem;
+      color: #5B6860;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .step-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      position: relative;
+    }
+    .step-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--dark-green);
+      color: var(--white);
+      font-family: var(--font-heading);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .cta-banner {
+      background: var(--pale-sage);
+      border: 1px solid var(--primary-sage);
+      border-radius: 22px;
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .landing-footer {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 48px 0 32px;
+      color: #5B6860;
+      font-size: 0.9rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* =========================================================
+       APP SHELL & SIDEBAR STYLES
+       ========================================================= */
+    #app-view {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary-text);
+      padding: 10px 12px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.91rem;
+      font-weight: 500;
+      color: var(--primary-text);
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-item:hover {
+      background-color: var(--pale-sage);
+    }
+
+    .nav-item.active {
+      background-color: var(--dark-green);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .nav-item.nav-ai.active {
+      background-color: var(--purple);
+      color: var(--white);
+    }
+
+    .nav-item.nav-ai:not(.active) {
+      background-color: var(--lilac-light);
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 35, 29, 0.45);
+      z-index: 35;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header */
+    .app-topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mobile-sidebar-btn {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--primary-text);
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .topbar-greeting h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+    .topbar-greeting p {
+      font-size: 0.82rem;
+      color: var(--secondary-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .period-select {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--primary-text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--primary-text);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #D96B43;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 12px 5px 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--dark-green);
+      color: var(--white);
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Demo Banner */
+    .demo-strip {
+      background-color: var(--lilac-light);
+      border-bottom: 1px solid var(--lilac);
+      padding: 9px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--primary-text);
+      flex-wrap: wrap;
+    }
+
+    /* Content Container */
+    .content-wrapper {
+      padding: 26px 28px 48px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .page-header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+    .page-header p {
+      font-size: 0.92rem;
+      color: var(--secondary-text);
+      margin-top: 2px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .kpi-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Required Semantic KPI Card Colors */
+    .card-revenue {
+      background-color: #E6EEE7;
+      border-color: #C7D8C9;
+      color: #34483D;
+    }
+    .card-profit {
+      background-color: #D8C9E8;
+      border-color: #C3AFDA;
+      color: #34483D;
+    }
+    .card-expense {
+      background-color: #F3C7B5;
+      border-color: #E6B19C;
+      color: #34483D;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-family: var(--font-heading);
+      font-size: 1.42rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 0.79rem;
+      opacity: 0.82;
+    }
+
+    .charts-grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .charts-grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    /* AI Insight Box */
+    .ai-insight-card {
+      background-color: var(--lilac-light);
+      border: 1px solid var(--lilac);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    /* Tables */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input-control {
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--primary-text);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-control:focus {
+      border-color: var(--dark-green);
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+      text-align: left;
+    }
+
+    .data-table th {
+      background-color: #E6EEE7;
+      color: #34483D;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      background-color: var(--bg-surface);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+      background-color: var(--bg-subtle);
+    }
+
+    /* Sub-tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--primary-text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn.active {
+      background: var(--dark-green);
+      color: var(--white);
+      border-color: var(--dark-green);
+    }
+
+    /* AI Consultant Chat */
+    .ai-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 0.55fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .chat-shell {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--lilac);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 620px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .chat-header {
+      background-color: var(--lilac-light);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--lilac);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background-color: var(--bg-subtle);
+    }
+
+    .chat-bubble {
+      max-width: 84%;
+      padding: 14px 17px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .chat-bubble.ai {
+      align-self: flex-start;
+      background-color: var(--lilac-light);
+      border: 1px solid var(--lilac);
+      color: var(--primary-text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background-color: var(--purple);
+      color: var(--white);
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-prompts {
+      padding: 10px 16px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .prompt-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--lilac-light);
+      color: var(--purple);
+      border: 1px solid var(--lilac);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .prompt-chip:hover {
+      background: var(--lilac);
+      color: #2B2038;
+    }
+
+    .chat-input-bar {
+      padding: 14px 16px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      padding: 4px 2px;
+    }
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--purple);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* SWOT Grid */
+    .swot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .swot-card {
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      border: 1px solid var(--border);
+    }
+    .swot-card ul {
+      margin-top: 12px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.91rem;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 36, 30, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .form-group .input-control {
+      width: 100%;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      background: var(--dark-green);
+      color: var(--white);
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--dark-green);
+      transition: width 0.35s ease;
+    }
+
+    /* Print Styling for Business Report PDF Export */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #1F2D25 !important;
+      }
+      .sidebar, .app-topbar, .demo-strip, .no-print, .toast-container {
+        display: none !important;
+      }
+      .main-area {
+        margin-left: 0 !important;
+      }
+      .content-wrapper {
+        padding: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #D5DBD7 !important;
+        break-inside: avoid;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .kpi-grid-5 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .ai-layout {
+        grid-template-columns: 1fr;
+      }
+      .pillars-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .features-grid,
+      .steps-grid,
+      .charts-grid-2,
+      .charts-grid-equal,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .cta-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 32px;
+      }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .main-area {
+        margin-left: 0;
+      }
+      .mobile-sidebar-btn {
+        display: inline-flex;
+      }
+      .kpi-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .landing-links, .landing-actions {
+        display: none;
+      }
+      .mobile-nav-toggle {
+        display: inline-flex;
+      }
+      .kpi-grid-5,
+      .kpi-grid-4,
+      .kpi-grid-3,
+      .swot-grid,
+      .form-row-2,
+      .mockup-kpis {
+        grid-template-columns: 1fr;
+      }
+      .app-topbar, .content-wrapper, .demo-strip {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       1. LANDING PAGE VIEW
+       ========================================================= -->
+  <div id="landing-view">
+    <!-- Navbar -->
+    <header class="landing-nav">
+      <div class="container landing-nav-inner">
+        <a href="#beranda" class="brand-logo">
+          <span class="brand-logo-mark">
+            <i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i>
+            <span class="brand-logo-dot"></span>
+          </span>
+          <span>BizAI</span>
+        </a>
+
+        <nav class="landing-links">
+          <a href="#beranda">Beranda</a>
+          <a href="#fitur">Fitur</a>
+          <a href="#tentang">Tentang</a>
+          <a href="#cara-kerja">Cara Kerja</a>
+        </nav>
+
+        <div class="landing-actions">
+          <button class="btn btn-secondary" onclick="openAuthModal('login')">Masuk</button>
+          <button class="btn btn-primary" onclick="startDemoMode()">
+            <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+            Coba Demo
+          </button>
+        </div>
+
+        <button class="mobile-nav-toggle" onclick="toggleMobileLandingMenu()" aria-label="Menu">
+          <i data-lucide="menu" style="width:22px;height:22px;"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-landing-menu" class="hidden" style="background:var(--white);border-top:1px solid var(--border);padding:16px 24px;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <a href="#beranda" onclick="toggleMobileLandingMenu()">Beranda</a>
+          <a href="#fitur" onclick="toggleMobileLandingMenu()">Fitur</a>
+          <a href="#tentang" onclick="toggleMobileLandingMenu()">Tentang</a>
+          <a href="#cara-kerja" onclick="toggleMobileLandingMenu()">Cara Kerja</a>
+          <hr style="border:none;border-top:1px solid var(--border);" />
+          <button class="btn btn-secondary" onclick="openAuthModal('login')">Masuk</button>
+          <button class="btn btn-primary" onclick="startDemoMode()">Coba Demo</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge badge-lilac">
+            <i data-lucide="cpu" style="width:14px;height:14px;"></i>
+            Smart Business Analyst untuk UMKM
+          </span>
+          <h1 class="hero-title">Kenali Bisnismu, Kembangkan dengan Lebih Cerdas.</h1>
+          <p class="hero-desc">
+            Platform AI yang membantu UMKM menganalisis keuangan, memahami penjualan, dan menemukan peluang pertumbuhan bisnis.
+          </p>
+          <div class="hero-cta-group">
+            <button class="btn btn-primary" onclick="openAuthModal('register')">
+              Mulai Sekarang
+              <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+            </button>
+            <button class="btn btn-secondary" onclick="startDemoMode()">
+              <i data-lucide="play-circle" style="width:17px;height:17px;"></i>
+              Lihat Demo
+            </button>
+          </div>
+          <div class="hero-trust-pills">
+            <span><i data-lucide="check-circle-2" style="width:15px;height:15px;color:var(--dark-green);"></i> Tanpa perlu latar belakang akuntansi</span>
+            <span><i data-lucide="check-circle-2" style="width:15px;height:15px;color:var(--dark-green);"></i> Cocok untuk Kuliner, Retail &amp; Dagang</span>
+          </div>
+        </div>
+
+        <!-- Dashboard Mockup Illustration -->
+        <div class="hero-mockup" aria-label="Ilustrasi Dashboard BizAI">
+          <div class="mockup-topbar">
+            <div class="mockup-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span style="font-size:0.78rem;font-weight:700;color:#405B49;">BizAI Workspace • Kopi &amp; Roti Senja</span>
+            <span class="badge badge-sage" style="font-size:0.7rem;">Live Preview</span>
+          </div>
+
+          <div class="mockup-kpis">
+            <div class="mockup-kpi card-revenue">
+              <small>Total Omzet</small>
+              <strong>Rp 48.650.000</strong>
+            </div>
+            <div class="mockup-kpi card-profit">
+              <small>Laba Bersih</small>
+              <strong>Rp 16.420.000</strong>
+            </div>
+            <div class="mockup-kpi card-expense">
+              <small>Pengeluaran</small>
+              <strong>Rp 12.800.000</strong>
+            </div>
+          </div>
+
+          <div class="mockup-chart-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;font-weight:700;">
+              <span>Perbandingan Pendapatan vs Pengeluaran</span>
+              <span style="color:#858C86;">3 Bulan Terakhir</span>
+            </div>
+            <div class="mockup-bars">
+              <div class="mockup-bar-pair"><div style="height:64%;"></div><div style="height:40%;"></div></div>
+              <div class="mockup-bar-pair"><div style="height:78%;"></div><div style="height:46%;"></div></div>
+              <div class="mockup-bar-pair"><div style="height:72%;"></div><div style="height:42%;"></div></div>
+              <div class="mockup-bar-pair"><div style="height:88%;"></div><div style="height:48%;"></div></div>
+              <div class="mockup-bar-pair"><div style="height:95%;"></div><div style="height:44%;"></div></div>
+            </div>
+          </div>
+
+          <div class="mockup-ai-box">
+            <div style="width:32px;height:32px;border-radius:10px;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+            </div>
+            <div style="font-size:0.81rem;">
+              <strong style="color:var(--purple);display:block;margin-bottom:2px;">AI Business Insight</strong>
+              <span>Margin produk Kopi Susu Aren mencapai 64%. Pertimbangkan paket bundling pagi untuk menaikkan nilai rata-rata transaksi.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keunggulan Platform (Tentang) -->
+    <section id="tentang" class="landing-section bg-white">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-sage">Mengapa BizAI</span>
+          <h2>Dirancang Khusus untuk Realitas Operasional UMKM</h2>
+          <p>BizAI menyederhanakan catatan harian menjadi keputusan bisnis yang terukur, tanpa istilah keuangan yang membingungkan.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <div class="pillar-icon" style="background:var(--pale-sage);color:var(--dark-green);">
+              <i data-lucide="calculator" style="width:22px;height:22px;"></i>
+            </div>
+            <h3 style="font-size:1.05rem;margin-bottom:6px;">Perhitungan Akurat</h3>
+            <p style="font-size:0.9rem;color:#5B6860;">Memisahkan laba bersih, HPP, dan arus kas secara otomatis agar tidak terjadi pencatatan ganda.</p>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-icon" style="background:var(--lilac-light);color:var(--purple);">
+              <i data-lucide="message-square-sparkles" style="width:22px;height:22px;"></i>
+            </div>
+            <h3 style="font-size:1.05rem;margin-bottom:6px;">Konsultan AI Kontekstual</h3>
+            <p style="font-size:0.9rem;color:#5B6860;">Menjawab pertanyaan bisnis berdasarkan angka penjualan, biaya, dan stok milik usaha Anda sendiri.</p>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-icon" style="background:var(--soft-peach-light);color:#9A4A2E;">
+              <i data-lucide="boxes" style="width:22px;height:22px;"></i>
+            </div>
+            <h3 style="font-size:1.05rem;margin-bottom:6px;">Stok &amp; Transaksi Sinkron</h3>
+            <p style="font-size:0.9rem;color:#5B6860;">Setiap transaksi penjualan dan pembelian langsung memperbarui jumlah persediaan dan peringatan stok menipis.</p>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-icon" style="background:var(--pale-sage);color:var(--dark-green);">
+              <i data-lucide="file-spreadsheet" style="width:22px;height:22px;"></i>
+            </div>
+            <h3 style="font-size:1.05rem;margin-bottom:6px;">Impor &amp; Laporan Praktis</h3>
+            <p style="font-size:0.9rem;color:#5B6860;">Dukung unggah data CSV/Excel serta ekspor laporan bisnis siap cetak untuk evaluasi bulanan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fitur Utama -->
+    <section id="fitur" class="landing-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-lilac">Fitur Lengkap</span>
+          <h2>Satu Platform untuk Memantau Kesehatan Usaha</h2>
+          <p>Enam modul terintegrasi yang membantu pemilik usaha kuliner, toko retail, dan perdagangan mengambil keputusan berbasis data.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="pillar-icon" style="background:var(--pale-sage);color:var(--dark-green);">
+              <i data-lucide="wallet" style="width:22px;height:22px;"></i>
+            </div>
+            <h3>Financial Analysis</h3>
+            <p>Pantau pendapatan, HPP, laba kotor, laba bersih, margin keuntungan, arus kas, Break Even Point (BEP), dan ROI secara otomatis.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="pillar-icon" style="background:var(--pale-sage);color:var(--dark-green);">
+              <i data-lucide="trending-up" style="width:22px;height:22px;"></i>
+            </div>
+            <h3>Sales Performance</h3>
+            <p>Identifikasi produk terlaris, produk dengan margin tertinggi, tren penjualan antarperiode, hingga rata-rata nilai transaksi pelanggan.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="pillar-icon" style="background:var(--soft-peach-light);color:#9A4A2E;">
+              <i data-lucide="package-check" style="width:22px;height:22px;"></i>
+            </div>
+            <h3>Inventory Management</h3>
+            <p>Kelola stok barang masuk dan keluar, nilai persediaan, batas stok minimum, serta riwayat mutasi stok secara real-time.</p>
+          </div>
+
+          <div class="feature-card" style="border-color:var(--lilac);">
+            <div class="pillar-icon" style="background:var(--lilac-light);color:var(--purple);">
+              <i data-lucide="bot" style="width:22px;height:22px;"></i>
+            </div>
+            <h3>AI Business Consultant</h3>
+            <p>Tanyakan penyebab laba turun, rekomendasi harga jual, atau strategi efisiensi biaya langsung kepada asisten AI BizAI.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="pillar-icon" style="background:var(--lilac-light);color:var(--purple);">
+              <i data-lucide="compass" style="width:22px;height:22px;"></i>
+            </div>
+            <h3>Business Forecasting</h3>
+            <p>Proyeksikan estimasi omzet, kebutuhan stok, dan target pencapaian bulan berikutnya berdasarkan tren historis usaha Anda.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="pillar-icon" style="background:var(--pale-sage);color:var(--dark-green);">
+              <i data-lucide="file-text" style="width:22px;height:22px;"></i>
+            </div>
+            <h3>Business Report</h3>
+            <p>Susun laporan laba rugi, ringkasan penjualan, persediaan, dan insight AI dalam format siap unduh ke PDF maupun Excel.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cara Kerja -->
+    <section id="cara-kerja" class="landing-section bg-white">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-sage">Alur Penggunaan</span>
+          <h2>Cara Kerja BizAI dalam Tiga Langkah</h2>
+          <p>Mulai dari pencatatan sederhana hingga rekomendasi strategis dalam hitungan menit.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3 style="font-size:1.12rem;margin-bottom:8px;">Masukkan data bisnis</h3>
+            <p style="font-size:0.92rem;color:#5B6860;">Input data produk, penjualan harian, pembelian stok, dan biaya operasional secara manual atau unggah file CSV/Excel.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num" style="background:var(--purple);">2</div>
+            <h3 style="font-size:1.12rem;margin-bottom:8px;">Analisis otomatis dengan AI</h3>
+            <p style="font-size:0.92rem;color:#5B6860;">Sistem mengolah seluruh transaksi menjadi grafik interaktif, rasio profitabilitas, perputaran stok, dan analisis SWOT.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3 style="font-size:1.12rem;margin-bottom:8px;">Dapatkan insight dan rekomendasi</h3>
+            <p style="font-size:0.92rem;color:#5B6860;">Temukan produk unggulan, cegah kehabisan stok, dan diskusikan langkah pengembangan usaha bersama AI Consultant.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call To Action -->
+    <section class="landing-section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <span class="badge badge-lilac" style="margin-bottom:12px;">Siap Mencoba?</span>
+            <h2 style="font-size:clamp(1.6rem,3vw,2.15rem);font-weight:800;margin-bottom:10px;">
+              Ubah Data Harian Menjadi Keputusan Bisnis yang Lebih Cerdas
+            </h2>
+            <p style="color:#48584F;max-width:600px;">
+              Jelajahi seluruh fitur dashboard menggunakan data simulasi UMKM tanpa perlu mendaftar, atau buat akun untuk mengelola data usaha Anda sendiri.
+            </p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="startDemoMode()">
+              <i data-lucide="sparkles" style="width:17px;height:17px;"></i>
+              Coba Demo Gratis
+            </button>
+            <button class="btn btn-secondary" onclick="openAuthModal('register')">Buat Akun Usaha</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand-logo" style="margin-bottom:12px;">
+              <span class="brand-logo-mark">
+                <i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i>
+              </span>
+              <span>BizAI</span>
+            </div>
+            <p style="font-weight:600;color:#34483D;margin-bottom:6px;">Understand Your Business. Grow Smarter.</p>
+            <p style="max-width:360px;">Platform analisis bisnis cerdas berbasis AI untuk membantu pelaku UMKM, kuliner, retail, dan usaha perdagangan bertumbuh secara terukur.</p>
+          </div>
+
+          <div>
+            <h4 style="color:#34483D;margin-bottom:12px;">Navigasi</h4>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <a href="#beranda">Beranda</a>
+              <a href="#fitur">Fitur Platform</a>
+              <a href="#tentang">Tentang BizAI</a>
+              <a href="#cara-kerja">Cara Kerja</a>
+            </div>
+          </div>
+
+          <div>
+            <h4 style="color:#34483D;margin-bottom:12px;">Akses Cepat</h4>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <a href="javascript:void(0)" onclick="startDemoMode()">Masuk Mode Demo</a>
+              <a href="javascript:void(0)" onclick="openAuthModal('login')">Login Akun</a>
+              <a href="javascript:void(0)" onclick="openAuthModal('register')">Registrasi Usaha</a>
+            </div>
+          </div>
+        </div>
+        <div style="padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.83rem;">
+          <span>&copy; 2026 BizAI – Smart Business Analyst. Seluruh hak cipta dilindungi.</span>
+          <span>Dirancang untuk UMKM Indonesia.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       2. MAIN DASHBOARD APPLICATION VIEW
+       ========================================================= -->
+  <div id="app-view" class="hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="app-sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo" onclick="navigateTo('dashboard')">
+          <span class="brand-logo-mark">
+            <i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i>
+            <span class="brand-logo-dot"></span>
+          </span>
+          <span>BizAI</span>
+        </div>
+        <button class="btn-icon mobile-sidebar-btn" onclick="toggleMobileSidebar(false)" aria-label="Tutup Menu">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-section-label">Utama</div>
+        <button class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+          <i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="data-bisnis" onclick="navigateTo('data-bisnis')">
+          <i data-lucide="database" style="width:18px;height:18px;"></i>
+          <span>Data Bisnis</span>
+        </button>
+
+        <div class="nav-section-label">Analisis &amp; Operasional</div>
+        <button class="nav-item" data-page="analisis-keuangan" onclick="navigateTo('analisis-keuangan')">
+          <i data-lucide="wallet" style="width:18px;height:18px;"></i>
+          <span>Analisis Keuangan</span>
+        </button>
+        <button class="nav-item" data-page="analisis-penjualan" onclick="navigateTo('analisis-penjualan')">
+          <i data-lucide="trending-up" style="width:18px;height:18px;"></i>
+          <span>Analisis Penjualan</span>
+        </button>
+        <button class="nav-item" data-page="manajemen-stok" onclick="navigateTo('manajemen-stok')">
+          <i data-lucide="package" style="width:18px;height:18px;"></i>
+          <span>Manajemen Stok</span>
+        </button>
+
+        <div class="nav-section-label">Kecerdasan &amp; Strategi</div>
+        <button class="nav-item nav-ai" data-page="ai-consultant" onclick="navigateTo('ai-consultant')">
+          <i data-lucide="sparkles" style="width:18px;height:18px;"></i>
+          <span>AI Business Consultant</span>
+        </button>
+        <button class="nav-item" data-page="prediksi-bisnis" onclick="navigateTo('prediksi-bisnis')">
+          <i data-lucide="compass" style="width:18px;height:18px;"></i>
+          <span>Prediksi Bisnis</span>
+        </button>
+        <button class="nav-item" data-page="swot-analysis" onclick="navigateTo('swot-analysis')">
+          <i data-lucide="grid-2x2" style="width:18px;height:18px;"></i>
+          <span>Strategi &amp; SWOT</span>
+        </button>
+
+        <div class="nav-section-label">Dokumen &amp; Sistem</div>
+        <button class="nav-item" data-page="laporan-bisnis" onclick="navigateTo('laporan-bisnis')">
+          <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+          <span>Laporan Bisnis</span>
+        </button>
+        <button class="nav-item" data-page="pengaturan" onclick="navigateTo('pengaturan')">
+          <i data-lucide="settings" style="width:18px;height:18px;"></i>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="sidebar-reset-demo-btn" class="btn btn-lilac btn-sm hidden" onclick="resetDemoData()" style="width:100%;">
+          <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i>
+          Reset Data Demo
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="logoutUser()" style="width:100%;">
+          <i data-lucide="log-out" style="width:15px;height:15px;"></i>
+          Keluar ke Beranda
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Right Area -->
+    <div class="main-area">
+      <!-- App Header -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="mobile-sidebar-btn" onclick="toggleMobileSidebar(true)" aria-label="Buka Menu">
+            <i data-lucide="menu" style="width:20px;height:20px;"></i>
+          </button>
+          <div class="topbar-greeting">
+            <h2 id="header-greeting">Selamat Datang, Pemilik Usaha</h2>
+            <p>
+              <span id="header-business-name" style="font-weight:600;color:var(--primary-text);">Kopi &amp; Roti Senja</span>
+              <span>•</span>
+              <span id="header-business-cat">Kuliner</span>
+              <span id="header-demo-badge" class="badge badge-demo hidden">DEMO DATA</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <select id="global-period-filter" class="period-select" onchange="handlePeriodChange(this.value)" aria-label="Pilih Periode">
+            <option value="all">Semua Periode</option>
+            <option value="2026-12" selected>Bulan Ini (Des 2026)</option>
+            <option value="2026-11">November 2026</option>
+            <option value="2026-10">Oktober 2026</option>
+            <option value="last30">30 Hari Terakhir</option>
+          </select>
+
+          <button class="notif-btn" onclick="toggleNotificationsModal()" title="Notifikasi Bisnis">
+            <i data-lucide="bell" style="width:18px;height:18px;"></i>
+            <span id="notif-indicator" class="notif-dot"></span>
+          </button>
+
+          <div class="user-pill" onclick="navigateTo('pengaturan')" title="Profil Pengguna &amp; Pengaturan">
+            <div class="user-avatar" id="header-user-avatar">KS</div>
+            <span id="header-user-name" style="font-size:0.86rem;font-weight:600;">Pengguna Demo</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Demo Mode Strip -->
+      <div id="demo-mode-banner" class="demo-strip hidden">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-demo">DEMO DATA</span>
+          <span>Anda sedang menggunakan data simulasi bisnis. Perubahan selama sesi ini langsung terlihat namun tidak mengubah data master permanen.</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-lilac btn-sm" onclick="resetDemoData()">
+            <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+            Reset Demo
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openAuthModal('register')">Gunakan Data Sendiri</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Page Content Container -->
+      <main id="page-content" class="content-wrapper"></main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       3. MODALS (AUTH, CRUD FORMS, NOTIFICATIONS)
+       ========================================================= -->
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-overlay hidden" onclick="closeModalOnBackdrop(event, 'auth-modal')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div class="brand-logo" style="font-size:1.15rem;">
+          <span class="brand-logo-mark" style="width:30px;height:30px;">
+            <i data-lucide="bar-chart-3" style="width:16px;height:16px;"></i>
+          </span>
+          <span>BizAI Akun</span>
+        </div>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('auth-modal')">
+          <i data-lucide="x" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+
+      <div class="tabs-bar" style="margin-bottom:16px;">
+        <button class="tab-btn active" id="auth-tab-login" onclick="switchAuthTab('login')">Login</button>
+        <button class="tab-btn" id="auth-tab-register" onclick="switchAuthTab('register')">Registrasi</button>
+        <button class="tab-btn" id="auth-tab-forgot" onclick="switchAuthTab('forgot')">Lupa Password</button>
+      </div>
+
+      <div style="background:var(--lilac-light);border:1px solid var(--lilac);padding:10px 12px;border-radius:12px;font-size:0.8rem;margin-bottom:16px;">
+        <strong>Info Arsitektur Auth:</strong> Modul ini menggunakan simulasi frontend yang terstruktur untuk integrasi <em>Supabase Auth</em>. Kata sandi tidak disimpan di browser.
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label>Email Usaha</label>
+          <input type="email" id="login-email" class="input-control" placeholder="pemilik@usahaku.id" required />
+        </div>
+        <div class="form-group">
+          <label>Kata Sandi</label>
+          <input type="password" id="login-password" class="input-control" placeholder="Minimal 6 karakter" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Masuk ke Dashboard</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" class="hidden" onsubmit="handleRegisterSubmit(event)">
+        <div class="form-group">
+          <label>Nama Lengkap Pemilik</label>
+          <input type="text" id="reg-name" class="input-control" placeholder="Contoh: Rina Wijaya" required />
+        </div>
+        <div class="form-group">
+          <label>Nama Usaha / Toko</label>
+          <input type="text" id="reg-business" class="input-control" placeholder="Contoh: Warung Sehat Nusantara" required />
+        </div>
+        <div class="form-group">
+          <label>Kategori Usaha</label>
+          <select id="reg-category" class="input-control">
+            <option value="Kuliner">Usaha Kuliner</option>
+            <option value="Retail">Toko Retail</option>
+            <option value="Perdagangan">Usaha Perdagangan</option>
+            <option value="Jasa & Lainnya">Usaha Kecil &amp; Menengah Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" class="input-control" placeholder="rina@usahaku.id" required />
+        </div>
+        <div class="form-group">
+          <label>Buat Kata Sandi</label>
+          <input type="password" id="reg-password" class="input-control" placeholder="Minimal 6 karakter" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Daftar &amp; Mulai Kelola Usaha</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="form-forgot" class="hidden" onsubmit="handleForgotSubmit(event)">
+        <div class="form-group">
+          <label>Email Terdaftar</label>
+          <input type="email" id="forgot-email" class="input-control" placeholder="Masukkan email akun Anda" required />
+        </div>
+        <p style="font-size:0.83rem;color:var(--secondary-text);margin-bottom:14px;">
+          Pada lingkungan produksi dengan Supabase Auth, tautan pemulihan kata sandi akan dikirimkan ke alamat email ini.
+        </p>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Kirim Permintaan Reset Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dynamic CRUD Modal -->
+  <div id="crud-modal" class="modal-overlay hidden" onclick="closeModalOnBackdrop(event, 'crud-modal')">
+    <div class="modal-box" id="crud-modal-content"></div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div id="notif-modal" class="modal-overlay hidden" onclick="closeModalOnBackdrop(event, 'notif-modal')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:1.1rem;">Notifikasi &amp; Peringatan Bisnis</h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal('notif-modal')">
+          <i data-lucide="x" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+      <div id="notif-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- =========================================================
+       4. APPLICATION JAVASCRIPT (DATA, ACCOUNTING, CHARTS, AI)
+       ========================================================= -->
+  <script>
+    /* ==========================================================
+       A. INITIAL SEED DATA (REALISTIC INDONESIAN UMKM SIMULATION)
+       ========================================================== */
+    const DEMO_SEED_DATA = {
+      profile: {
+        userName: "Dimas Pratama",
+        email: "demo@bizai.id",
+        businessName: "Kopi & Roti Senja",
+        businessCategory: "Kuliner",
+        currency: "IDR",
+        initialInvestment: 25000000,
+        monthlyTarget: 22000000
+      },
+      products: [
+        { id: "PRD-01", name: "Kopi Susu Aren", category: "Minuman", sellPrice: 22000, costPrice: 8000, stock: 85, minStock: 25 },
+        { id: "PRD-02", name: "Americano Dingin", category: "Minuman", sellPrice: 18000, costPrice: 5500, stock: 64, minStock: 20 },
+        { id: "PRD-03", name: "Croissant Mentega", category: "Bakery", sellPrice: 25000, costPrice: 11000, stock: 12, minStock: 15 },
+        { id: "PRD-04", name: "Roti Bakar Cokelat Keju", category: "Makanan", sellPrice: 24000, costPrice: 10500, stock: 34, minStock: 15 },
+        { id: "PRD-05", name: "Matcha Latte", category: "Minuman", sellPrice: 26000, costPrice: 10000, stock: 9, minStock: 15 },
+        { id: "PRD-06", name: "Biji Kopi House Blend 250g", category: "Retail Kemasan", sellPrice: 75000, costPrice: 42000, stock: 22, minStock: 10 }
+      ],
+      sales: [
+        // Oktober 2026
+        { id: "SAL-101", date: "2026-10-05", invoiceNo: "INV-202610-001", productId: "PRD-01", productName: "Kopi Susu Aren", qty: 140, unitPrice: 22000, unitCost: 8000, total: 3080000 },
+        { id: "SAL-102", date: "2026-10-12", invoiceNo: "INV-202610-002", productId: "PRD-03", productName: "Croissant Mentega", qty: 95, unitPrice: 25000, unitCost: 11000, total: 2375000 },
+        { id: "SAL-103", date: "2026-10-18", invoiceNo: "INV-202610-003", productId: "PRD-02", productName: "Americano Dingin", qty: 110, unitPrice: 18000, unitCost: 5500, total: 1980000 },
+        { id: "SAL-104", date: "2026-10-24", invoiceNo: "INV-202610-004", productId: "PRD-04", productName: "Roti Bakar Cokelat Keju", qty: 88, unitPrice: 24000, unitCost: 10500, total: 2112000 },
+        { id: "SAL-105", date: "2026-10-28", invoiceNo: "INV-202610-005", productId: "PRD-06", productName: "Biji Kopi House Blend 250g", qty: 32, unitPrice: 75000, unitCost: 42000, total: 2400000 },
+        // November 2026
+        { id: "SAL-201", date: "2026-11-04", invoiceNo: "INV-202611-001", productId: "PRD-01", productName: "Kopi Susu Aren", qty: 175, unitPrice: 22000, unitCost: 8000, total: 3850000 },
+        { id: "SAL-202", date: "2026-11-10", invoiceNo: "INV-202611-002", productId: "PRD-05", productName: "Matcha Latte", qty: 92, unitPrice: 26000, unitCost: 10000, total: 2392000 },
+        { id: "SAL-203", date: "2026-11-16", invoiceNo: "INV-202611-003", productId: "PRD-03", productName: "Croissant Mentega", qty: 112, unitPrice: 25000, unitCost: 11000, total: 2800000 },
+        { id: "SAL-204", date: "2026-11-22", invoiceNo: "INV-202611-004", productId: "PRD-04", productName: "Roti Bakar Cokelat Keju", qty: 104, unitPrice: 24000, unitCost: 10500, total: 2496000 },
+        { id: "SAL-205", date: "2026-11-27", invoiceNo: "INV-202611-005", productId: "PRD-06", productName: "Biji Kopi House Blend 250g", qty: 40, unitPrice: 75000, unitCost: 42000, total: 3000000 },
+        // Desember 2026 (Bulan Ini)
+        { id: "SAL-301", date: "2026-12-01", invoiceNo: "INV-202612-001", productId: "PRD-01", productName: "Kopi Susu Aren", qty: 210, unitPrice: 22000, unitCost: 8000, total: 4620000 },
+        { id: "SAL-302", date: "2026-12-03", invoiceNo: "INV-202612-002", productId: "PRD-03", productName: "Croissant Mentega", qty: 125, unitPrice: 25000, unitCost: 11000, total: 3125000 },
+        { id: "SAL-303", date: "2026-12-05", invoiceNo: "INV-202612-003", productId: "PRD-05", productName: "Matcha Latte", qty: 115, unitPrice: 26000, unitCost: 10000, total: 2990000 },
+        { id: "SAL-304", date: "2026-12-07", invoiceNo: "INV-202612-004", productId: "PRD-02", productName: "Americano Dingin", qty: 145, unitPrice: 18000, unitCost: 5500, total: 2610000 },
+        { id: "SAL-305", date: "2026-12-08", invoiceNo: "INV-202612-005", productId: "PRD-06", productName: "Biji Kopi House Blend 250g", qty: 48, unitPrice: 75000, unitCost: 42000, total: 3600000 },
+        { id: "SAL-306", date: "2026-12-09", invoiceNo: "INV-202612-006", productId: "PRD-04", productName: "Roti Bakar Cokelat Keju", qty: 96, unitPrice: 24000, unitCost: 10500, total: 2304000 }
+      ],
+      expenses: [
+        // Oktober 2026
+        { id: "EXP-101", date: "2026-10-01", category: "Sewa & Utilitas", description: "Sewa Ruko & Listrik Oktober", amount: 2400000 },
+        { id: "EXP-102", date: "2026-10-25", category: "Gaji & Upah", description: "Gaji 2 Barista Oktober", amount: 3200000 },
+        { id: "EXP-103", date: "2026-10-28", category: "Operasional", description: "Kemasan Cup, Sedotan & Kantong", amount: 650000 },
+        // November 2026
+        { id: "EXP-201", date: "2026-11-01", category: "Sewa & Utilitas", description: "Sewa Ruko & Listrik November", amount: 2450000 },
+        { id: "EXP-202", date: "2026-11-15", category: "Pemasaran", description: "Promo Instagram Ads & Banner", amount: 550000 },
+        { id: "EXP-203", date: "2026-11-25", category: "Gaji & Upah", description: "Gaji 2 Barista November", amount: 3200000 },
+        { id: "EXP-204", date: "2026-11-29", category: "Operasional", description: "Kemasan & Perlengkapan Kebersihan", amount: 720000 },
+        // Desember 2026
+        { id: "EXP-301", date: "2026-12-01", category: "Sewa & Utilitas", description: "Sewa Ruko, Internet & Listrik Des", amount: 2500000 },
+        { id: "EXP-302", date: "2026-12-04", category: "Pemasaran", description: "Kampanye Promo Akhir Tahun", amount: 680000 },
+        { id: "EXP-303", date: "2026-12-06", category: "Gaji & Upah", description: "Gaji Barista & Part-time Akhir Pekan", amount: 3600000 },
+        { id: "EXP-304", date: "2026-12-08", category: "Operasional", description: "Kemasan Cup & Box Bakery", amount: 790000 }
+      ],
+      purchases: [
+        { id: "PUR-101", date: "2026-10-03", productId: "PRD-01", itemName: "Kopi Susu Aren (Bahan Baku)", qty: 160, unitCost: 8000, total: 1280000 },
+        { id: "PUR-102", date: "2026-11-02", productId: "PRD-03", itemName: "Croissant Mentega", qty: 130, unitCost: 11000, total: 1430000 },
+        { id: "PUR-103", date: "2026-12-01", productId: "PRD-01", itemName: "Kopi Susu Aren (Bahan Baku)", qty: 220, unitCost: 8000, total: 1760000 },
+        { id: "PUR-104", date: "2026-12-04", productId: "PRD-06", itemName: "Biji Kopi House Blend 250g", qty: 50, unitCost: 42000, total: 2100000 }
+      ],
+      stockMovements: [
+        { id: "MOV-01", date: "2026-12-01", productName: "Kopi Susu Aren (Bahan Baku)", type: "MASUK", qty: 220, source: "Pembelian Stok", balanceAfter: 295 },
+        { id: "MOV-02", date: "2026-12-01", productName: "Kopi Susu Aren", type: "KELUAR", qty: 210, source: "Penjualan INV-202612-001", balanceAfter: 85 },
+        { id: "MOV-03", date: "2026-12-03", productName: "Croissant Mentega", type: "KELUAR", qty: 125, source: "Penjualan INV-202612-002", balanceAfter: 12 },
+        { id: "MOV-04", date: "2026-12-04", productName: "Biji Kopi House Blend 250g", type: "MASUK", qty: 50, source: "Pembelian Stok", balanceAfter: 70 },
+        { id: "MOV-05", date: "2026-12-08", productName: "Biji Kopi House Blend 250g", type: "KELUAR", qty: 48, source: "Penjualan INV-202612-005", balanceAfter: 22 }
+      ]
+    };
+
+    /* ==========================================================
+       B. STORAGE & AUTH LAYER (SUPABASE-READY ARCHITECTURE)
+       ========================================================== */
+    const STORAGE_KEYS = {
+      SESSION: "bizai_session_meta_v1",      // Only non-sensitive user metadata (never passwords/API keys)
+      ACCOUNT_DATA: "bizai_account_data_v1", // Persistent local user business records
+      DEMO_SESSION: "bizai_demo_temp_v1",    // Ephemeral demo workspace state
+      PREFS: "bizai_ui_prefs_v1"             // Dark mode & notification preferences
+    };
+
+    // Supabase-Ready Auth Adapter
+    const AuthService = {
+      getSession() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION));
+        } catch {
+          return null;
+        }
+      },
+      startDemo() {
+        const session = {
+          mode: "demo",
+          userId: "demo-user",
+          name: DEMO_SEED_DATA.profile.userName,
+          email: DEMO_SEED_DATA.profile.email
+        };
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+        // Always initialize fresh clone of seed data if none in demo session
+        if (!localStorage.getItem(STORAGE_KEYS.DEMO_SESSION)) {
+          localStorage.setItem(STORAGE_KEYS.DEMO_SESSION, JSON.stringify(structuredClone(DEMO_SEED_DATA)));
+        }
+        return session;
+      },
+      // Structured for drop-in replacement with supabase.auth.signInWithPassword({ email, password })
+      async signInWithEmail({ email, password }) {
+        if (!email || !password || password.length < 6) {
+          throw new Error("Email dan kata sandi minimal 6 karakter wajib diisi.");
+        }
+        const existingData = DataRepository.loadAccountData();
+        const derivedName = existingData?.profile?.userName || email.split("@")[0].replace(/[._]/g, " ");
+        const session = {
+          mode: "account",
+          userId: "usr-" + btoa(email).slice(0, 10),
+          name: derivedName.charAt(0).toUpperCase() + derivedName.slice(1),
+          email
+        };
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+        if (!existingData) {
+          DataRepository.saveAccountData({
+            profile: {
+              userName: session.name,
+              email,
+              businessName: "Usaha Mandiri",
+              businessCategory: "Retail",
+              currency: "IDR",
+              initialInvestment: 15000000,
+              monthlyTarget: 15000000
+            },
+            products: [],
+            sales: [],
+            expenses: [],
+            purchases: [],
+            stockMovements: []
+          });
+        }
+        return session;
+      },
+      // Structured for drop-in replacement with supabase.auth.signUp({ email, password, options: { data } })
+      async signUp({ name, businessName, businessCategory, email, password }) {
+        if (!name || !businessName || !email || password.length < 6) {
+          throw new Error("Lengkapi seluruh data registrasi dengan benar.");
+        }
+        const session = {
+          mode: "account",
+          userId: "usr-" + Date.now(),
+          name,
+          email
+        };
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+        DataRepository.saveAccountData({
+          profile: {
+            userName: name,
+            email,
+            businessName,
+            businessCategory,
+            currency: "IDR",
+            initialInvestment: 15000000,
+            monthlyTarget: 15000000
+          },
+          products: [],
+          sales: [],
+          expenses: [],
+          purchases: [],
+          stockMovements: []
+        });
+        return session;
+      },
+      signOut() {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+      }
+    };
+
+    // Data Repository Layer (Decoupled for Supabase Postgres tables replacement)
+    const DataRepository = {
+      loadDemoData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.DEMO_SESSION);
+          return raw ? JSON.parse(raw) : structuredClone(DEMO_SEED_DATA);
+        } catch {
+          return structuredClone(DEMO_SEED_DATA);
+        }
+      },
+      saveDemoData(data) {
+        localStorage.setItem(STORAGE_KEYS.DEMO_SESSION, JSON.stringify(data));
+      },
+      resetDemoData() {
+        const fresh = structuredClone(DEMO_SEED_DATA);
+        localStorage.setItem(STORAGE_KEYS.DEMO_SESSION, JSON.stringify(fresh));
+        return fresh;
+      },
+      loadAccountData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.ACCOUNT_DATA);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      },
+      saveAccountData(data) {
+        localStorage.setItem(STORAGE_KEYS.ACCOUNT_DATA, JSON.stringify(data));
+      }
+    };
+
+    /* ==========================================================
+       C. GLOBAL APPLICATION STATE
+       ========================================================== */
+    const AppState = {
+      session: null,
+      data: null,
+      currentPage: "dashboard",
+      activeDataTab: "sales", // sales | expenses | purchases | products
+      periodFilter: "2026-12",
+      charts: {},
+      chatHistory: [],
+      swotInputs: {
+        strengths: "Produk minuman signature margin tinggi, lokasi strategis, pelanggan loyal",
+        weaknesses: "Kapasitas produksi roti terbatas saat jam sibuk pagi",
+        opportunities: "Paket sarapan bundling dan penjualan biji kopi kemasan online",
+        threats: "Kenaikan harga bahan baku susu dan biji kopi"
+      },
+      prefs: {
+        darkMode: false,
+        notifLowStock: true,
+        notifDailyReminder: true
+      }
+    };
+
+    /* ==========================================================
+       D. FORMATTING & UTILITY HELPERS
+       ========================================================== */
+    function formatRupiah(num) {
+      const val = Math.round(Number(num) || 0);
+      return "Rp " + val.toLocaleString("id-ID");
+    }
+
+    function formatNumber(num) {
+      return Math.round(Number(num) || 0).toLocaleString("id-ID");
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.innerHTML = `<i data-lucide="check-circle-2" style="width:18px;height:18px;flex-shrink:0;"></i><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function persistCurrentData() {
+      if (!AppState.session || !AppState.data) return;
+      if (AppState.session.mode === "demo") {
+        DataRepository.saveDemoData(AppState.data);
+      } else {
+        DataRepository.saveAccountData(AppState.data);
+      }
+    }
+
+    function getFilteredRecords(records, period = AppState.periodFilter) {
+      if (!Array.isArray(records)) return [];
+      if (period === "all") return records;
+      if (period === "last30") {
+        const refDate = new Date("2026-12-09T23:59:59");
+        const cutoff = new Date(refDate);
+        cutoff.setDate(cutoff.getDate() - 30);
+        return records.filter(r => {
+          const d = new Date(r.date + "T00:00:00");
+          return d >= cutoff && d <= refDate;
+        });
+      }
+      // YYYY-MM match
+      return records.filter(r => String(r.date || "").startsWith(period));
+    }
+
+    function getPreviousPeriod(period) {
+      if (period === "2026-12") return "2026-11";
+      if (period === "2026-11") return "2026-10";
+      return null;
+    }
+
+    /* ==========================================================
+       E. ACCOUNTING & FINANCIAL ENGINE (NO DOUBLE COUNTING)
+       ========================================================== */
+    function computeFinancialMetrics(period = AppState.periodFilter) {
+      const sales = getFilteredRecords(AppState.data.sales, period);
+      const expenses = getFilteredRecords(AppState.data.expenses, period);
+      const purchases = getFilteredRecords(AppState.data.purchases, period);
+
+      // 1. Penjualan Bersih (Total Omzet)
+      const netSales = sales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+
+      // 2. HPP (Harga Pokok Penjualan) = sum(qty * unitCost of sold goods)
+      const cogs = sales.reduce((acc, s) => {
+        const unitCost = s.unitCost !== undefined
+          ? Number(s.unitCost)
+          : (AppState.data.products.find(p => p.id === s.productId)?.costPrice || 0);
+        return acc + (Number(s.qty || 0) * unitCost);
+      }, 0);
+
+      // 3. Laba Kotor = Penjualan Bersih - HPP
+      const grossProfit = netSales - cogs;
+
+      // 4. Beban Operasional & Beban Lainnya
+      const fixedCategories = ["Sewa & Utilitas", "Gaji & Upah"];
+      let fixedExpenses = 0;
+      let variableOpExpenses = 0;
+      let otherExpenses = 0;
+
+      expenses.forEach(e => {
+        const amt = Number(e.amount || 0);
+        if (fixedCategories.includes(e.category)) {
+          fixedExpenses += amt;
+        } else if (e.category === "Operasional" || e.category === "Pemasaran") {
+          variableOpExpenses += amt;
+        } else {
+          otherExpenses += amt;
+        }
+      });
+
+      const totalOperatingAndOther = fixedExpenses + variableOpExpenses + otherExpenses;
+
+      // 5. Laba Bersih = Laba Kotor - Beban Operasional - Beban Lainnya
+      const netProfit = grossProfit - totalOperatingAndOther;
+
+      // 6. Margin Laba Bersih = Laba Bersih / Penjualan Bersih * 100%
+      const netMargin = netSales > 0 ? (netProfit / netSales) * 100 : 0;
+
+      // 7. Arus Kas (Cash Flow) - distinct from Profit!
+      const totalPurchasesCash = purchases.reduce((acc, p) => acc + Number(p.total || 0), 0);
+      const cashInflow = netSales;
+      const cashOutflow = totalOperatingAndOther + totalPurchasesCash;
+      const netCashFlow = cashInflow - cashOutflow;
+
+      // 8. Break Even Point (BEP Unit & Rupiah)
+      const totalUnitsSold = sales.reduce((acc, s) => acc + Number(s.qty || 0), 0);
+      const avgSellingPrice = totalUnitsSold > 0 ? netSales / totalUnitsSold : 0;
+      const avgVariableCostPerUnit = totalUnitsSold > 0 ? (cogs + variableOpExpenses) / totalUnitsSold : 0;
+      const contributionMarginPerUnit = avgSellingPrice - avgVariableCostPerUnit;
+
+      const bepUnit = contributionMarginPerUnit > 0 ? Math.ceil(fixedExpenses / contributionMarginPerUnit) : 0;
+      const bepRupiah = bepUnit * avgSellingPrice;
+
+      // 9. ROI = Keuntungan Investasi / Biaya Investasi * 100%
+      const investmentCost = Number(AppState.data.profile.initialInvestment || 0);
+      const roi = investmentCost > 0 ? (netProfit / investmentCost) * 100 : 0;
+
+      // Total Pengeluaran Ringkas (HPP + Beban Operasional & Lainnya)
+      const totalAccountingExpense = cogs + totalOperatingAndOther;
+
+      return {
+        sales,
+        expenses,
+        purchases,
+        netSales,
+        cogs,
+        grossProfit,
+        fixedExpenses,
+        variableOpExpenses,
+        otherExpenses,
+        totalOperatingAndOther,
+        totalAccountingExpense,
+        netProfit,
+        netMargin,
+        transactionCount: sales.length,
+        totalUnitsSold,
+        cashInflow,
+        cashOutflow,
+        netCashFlow,
+        totalPurchasesCash,
+        bepUnit,
+        bepRupiah,
+        roi,
+        investmentCost
+      };
+    }
+
+    function computeProductAnalytics(period = AppState.periodFilter) {
+      const sales = getFilteredRecords(AppState.data.sales, period);
+      const products = AppState.data.products;
+
+      const map = new Map();
+      products.forEach(p => {
+        map.set(p.id, {
+          id: p.id,
+          name: p.name,
+          category: p.category,
+          sellPrice: p.sellPrice,
+          costPrice: p.costPrice,
+          stock: p.stock,
+          minStock: p.minStock,
+          qtySold: 0,
+          revenue: 0,
+          cogs: 0,
+          profit: 0
+        });
+      });
+
+      sales.forEach(s => {
+        const existing = map.get(s.productId) || {
+          id: s.productId || s.productName,
+          name: s.productName,
+          category: "Umum",
+          sellPrice: s.unitPrice,
+          costPrice: s.unitCost || 0,
+          stock: 0,
+          minStock: 0,
+          qtySold: 0,
+          revenue: 0,
+          cogs: 0,
+          profit: 0
+        };
+        const unitCost = s.unitCost !== undefined ? Number(s.unitCost) : existing.costPrice;
+        const rev = Number(s.total || 0);
+        const cost = Number(s.qty || 0) * unitCost;
+        existing.qtySold += Number(s.qty || 0);
+        existing.revenue += rev;
+        existing.cogs += cost;
+        existing.profit += (rev - cost);
+        map.set(existing.id, existing);
+      });
+
+      const list = Array.from(map.values()).map(item => ({
+        ...item,
+        marginPct: item.revenue > 0 ? (item.profit / item.revenue) * 100 : 0
+      }));
+
+      const byQty = [...list].sort((a, b) => b.qtySold - a.qtySold);
+      const byRevenue = [...list].sort((a, b) => b.revenue - a.revenue);
+      const byProfit = [...list].sort((a, b) => b.profit - a.profit);
+      const lowestSelling = [...list].sort((a, b) => a.qtySold - b.qtySold);
+
+      return {
+        all: byRevenue,
+        topByQty: byQty[0] || null,
+        topByRevenue: byRevenue[0] || null,
+        topByProfit: byProfit[0] || null,
+        lowestProduct: lowestSelling[0] || null
+      };
+    }
+
+    function getMonthlySeries() {
+      const months = ["2026-10", "2026-11", "2026-12"];
+      const labels = ["Okt 2026", "Nov 2026", "Des 2026"];
+      const revenues = [];
+      const expenses = [];
+      const profits = [];
+
+      months.forEach(m => {
+        const fin = computeFinancialMetrics(m);
+        revenues.push(fin.netSales);
+        expenses.push(fin.totalAccountingExpense);
+        profits.push(fin.netProfit);
+      });
+
+      return { labels, revenues, expenses, profits };
+    }
+
+    /* ==========================================================
+       F. INITIALIZATION & NAVIGATION
+       ========================================================== */
+    function initApp() {
+      // Load UI prefs
+      try {
+        const savedPrefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS));
+        if (savedPrefs) AppState.prefs = { ...AppState.prefs, ...savedPrefs };
+      } catch {}
+
+      applyTheme();
+
+      const session = AuthService.getSession();
+      if (session) {
+        enterWorkspace(session);
+      } else {
+        showLanding();
+      }
+      lucide.createIcons();
+    }
+
+    function applyTheme() {
+      if (AppState.prefs.darkMode) {
+        document.body.classList.add("dark-mode");
+      } else {
+        document.body.classList.remove("dark-mode");
+      }
+    }
+
+    function showLanding() {
+      document.getElementById("landing-view").classList.remove("hidden");
+      document.getElementById("app-view").classList.add("hidden");
+      lucide.createIcons();
+    }
+
+    function enterWorkspace(session) {
+      AppState.session = session;
+      if (session.mode === "demo") {
+        AppState.data = DataRepository.loadDemoData();
+      } else {
+        AppState.data = DataRepository.loadAccountData();
+      }
+
+      document.getElementById("landing-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+
+      updateTopHeader();
+      navigateTo(AppState.currentPage || "dashboard");
+    }
+
+    function startDemoMode() {
+      const session = AuthService.startDemo();
+      AppState.periodFilter = "2026-12";
+      document.getElementById("global-period-filter").value = "2026-12";
+      enterWorkspace(session);
+      showToast("Mode Demo aktif dengan data simulasi Kopi & Roti Senja.");
+    }
+
+    function resetDemoData() {
+      if (AppState.session?.mode !== "demo") return;
+      AppState.data = DataRepository.resetDemoData();
+      AppState.chatHistory = [];
+      updateTopHeader();
+      renderCurrentPage();
+      showToast("Data demo berhasil dikembalikan ke kondisi awal.");
+    }
+
+    function logoutUser() {
+      AuthService.signOut();
+      AppState.session = null;
+      AppState.data = null;
+      showLanding();
+      showToast("Anda telah keluar ke halaman beranda.");
+    }
+
+    function updateTopHeader() {
+      if (!AppState.session || !AppState.data) return;
+      const hour = new Date().getHours();
+      const greet = hour < 11 ? "Selamat Pagi" : hour < 15 ? "Selamat Siang" : hour < 19 ? "Selamat Sore" : "Selamat Malam";
+      const displayName = AppState.data.profile.userName || AppState.session.name;
+
+      document.getElementById("header-greeting").textContent = `${greet}, ${displayName}`;
+      document.getElementById("header-business-name").textContent = AppState.data.profile.businessName;
+      document.getElementById("header-business-cat").textContent = AppState.data.profile.businessCategory;
+      document.getElementById("header-user-name").textContent = displayName;
+
+      const initials = displayName
+        .split(" ")
+        .map(w => w[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2) || "BZ";
+      document.getElementById("header-user-avatar").textContent = initials;
+
+      const isDemo = AppState.session.mode === "demo";
