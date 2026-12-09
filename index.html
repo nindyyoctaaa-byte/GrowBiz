@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GrowBiz — Sistem Analisis & Manajemen Bisnis UMKM</title>
+  <title>GrowBiz — Platform Analisis & Manajemen Bisnis UMKM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -11,12 +11,14 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
-      --sage-900: #2b3a30;
+      --sage-900: #26362c;
+      --sage-800: #344a3c;
       --sage-700: #496653;
       --sage-600: #5c7f68;
       --sage-500: #769a82;
       --sage-200: #d8e5dc;
       --sage-100: #eef4f0;
+      --lilac-800: #533d70;
       --lilac-700: #6b528c;
       --lilac-600: #8568ab;
       --lilac-500: #9f84c4;
@@ -26,20 +28,21 @@
       --cream-100: #f8f4ec;
       --cream-200: #efe8da;
       --white: #ffffff;
-      --ink-900: #1f2923;
-      --ink-600: #526057;
-      --ink-400: #839188;
-      --danger: #d9534f;
+      --ink-900: #1e2822;
+      --ink-600: #516056;
+      --ink-400: #829187;
+      --danger: #d64c48;
       --danger-bg: #fdf0ef;
-      --warning: #d98a2b;
+      --warning: #d48322;
       --warning-bg: #fef6eb;
-      --success: #3e8e5b;
+      --success: #388855;
       --success-bg: #eaf6ee;
-      --shadow-sm: 0 2px 8px rgba(43, 58, 48, 0.04);
-      --shadow-md: 0 8px 24px rgba(43, 58, 48, 0.07);
-      --shadow-lg: 0 16px 36px rgba(43, 58, 48, 0.11);
-      --radius-lg: 20px;
-      --radius-md: 14px;
+      --shadow-sm: 0 2px 8px rgba(38, 54, 44, 0.04);
+      --shadow-md: 0 10px 26px rgba(38, 54, 44, 0.08);
+      --shadow-lg: 0 18px 42px rgba(38, 54, 44, 0.12);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
       --radius-sm: 10px;
     }
 
@@ -49,61 +52,184 @@
       background: linear-gradient(135deg, var(--cream-50) 0%, var(--cream-100) 55%, var(--lilac-100) 100%);
       color: var(--ink-900);
       min-height: 100vh;
-      display: flex;
       overflow-x: hidden;
     }
 
-    /* Sidebar */
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: var(--radius-sm);
+      font-family: inherit; font-size: 0.86rem; font-weight: 700;
+      border: 1.5px solid transparent; cursor: pointer; transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-lg { padding: 13px 24px; font-size: 0.94rem; border-radius: 13px; }
+    .btn-sm { padding: 6px 12px; font-size: 0.77rem; border-radius: 8px; }
+    .btn-primary { background: var(--sage-600); color: var(--white); box-shadow: 0 6px 16px rgba(92, 127, 104, 0.22); }
+    .btn-primary:hover { background: var(--sage-700); transform: translateY(-1px); }
+    .btn-lilac { background: var(--lilac-600); color: var(--white); box-shadow: 0 6px 16px rgba(133, 104, 171, 0.22); }
+    .btn-lilac:hover { background: var(--lilac-700); transform: translateY(-1px); }
+    .btn-outline { background: var(--white); border-color: var(--cream-200); color: var(--ink-900); }
+    .btn-outline:hover { background: var(--cream-100); border-color: var(--sage-500); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #f4c6c4; }
+    .btn-danger:hover { background: var(--danger); color: var(--white); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.79rem; font-weight: 700; color: var(--ink-600); }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px;
+      border: 1.5px solid var(--cream-200); border-radius: var(--radius-sm);
+      background: var(--cream-50); font-family: inherit; font-size: 0.87rem;
+      color: var(--ink-900); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--sage-600); background: var(--white);
+      box-shadow: 0 0 0 3px rgba(92, 127, 104, 0.12);
+    }
+
+    /* ================= LANDING & AUTH VIEWS ================= */
+    .public-view { display: none; min-height: 100vh; flex-direction: column; }
+    .public-view.active { display: flex; }
+
+    .pub-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 6%; background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--cream-200);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand-inline { display: flex; align-items: center; gap: 11px; text-decoration: none; cursor: pointer; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--sage-600), var(--lilac-600));
+      display: grid; place-items: center; color: var(--white);
+      box-shadow: 0 6px 16px rgba(92, 127, 104, 0.26); flex-shrink: 0;
+    }
+    .brand-inline span { font-size: 1.32rem; font-weight: 800; color: var(--sage-900); letter-spacing: -0.02em; }
+
+    .pub-nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Hero Section */
+    .hero-wrap {
+      flex: 1; display: grid; grid-template-columns: 1.15fr 0.85fr;
+      align-items: center; gap: 42px; padding: 54px 6% 70px;
+      max-width: 1360px; margin: 0 auto; width: 100%;
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--lilac-100); border: 1px solid var(--lilac-200);
+      color: var(--lilac-700); padding: 6px 14px; border-radius: 99px;
+      font-size: 0.78rem; font-weight: 700; margin-bottom: 18px;
+    }
+    .hero-title {
+      font-size: clamp(2.1rem, 4vw, 3.2rem); font-weight: 800;
+      line-height: 1.15; color: var(--sage-900); letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, var(--sage-600), var(--lilac-600));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: 1.02rem; color: var(--ink-600); line-height: 1.65;
+      margin-bottom: 28px; max-width: 580px;
+    }
+    .hero-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      padding-top: 22px; border-top: 1px solid var(--cream-200);
+    }
+    .hero-stat strong { display: block; font-size: 1.25rem; font-weight: 800; color: var(--sage-900); }
+    .hero-stat span { font-size: 0.78rem; color: var(--ink-600); }
+
+    .hero-preview-card {
+      background: var(--white); border: 1px solid var(--cream-200);
+      border-radius: var(--radius-xl); padding: 26px; box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    .preview-badge-float {
+      position: absolute; top: -14px; right: 22px;
+      background: linear-gradient(135deg, var(--sage-600), var(--sage-700));
+      color: var(--white); padding: 6px 14px; border-radius: 99px;
+      font-size: 0.74rem; font-weight: 700; box-shadow: var(--shadow-md);
+    }
+    .feature-mini-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px;
+    }
+    .feature-mini-item {
+      background: var(--cream-50); border: 1px solid var(--cream-200);
+      border-radius: 14px; padding: 14px;
+    }
+    .feature-mini-item h4 { font-size: 0.85rem; font-weight: 700; color: var(--sage-900); margin: 8px 0 4px; }
+    .feature-mini-item p { font-size: 0.75rem; color: var(--ink-600); line-height: 1.4; }
+
+    /* Auth Card */
+    .auth-container {
+      flex: 1; display: grid; place-items: center; padding: 36px 16px;
+    }
+    .auth-card {
+      width: 100%; max-width: 460px; background: var(--white);
+      border: 1px solid var(--cream-200); border-radius: var(--radius-xl);
+      padding: 32px; box-shadow: var(--shadow-lg);
+    }
+    .auth-header { text-align: center; margin-bottom: 24px; }
+    .auth-header h2 { font-size: 1.45rem; font-weight: 800; color: var(--sage-900); margin-top: 12px; }
+    .auth-header p { font-size: 0.84rem; color: var(--ink-600); margin-top: 4px; }
+    .auth-links {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; margin: 12px 0 18px;
+    }
+    .link-btn {
+      background: none; border: none; color: var(--lilac-700); font-weight: 700;
+      font-family: inherit; font-size: inherit; cursor: pointer; text-decoration: underline;
+    }
+    .auth-divider {
+      text-align: center; position: relative; margin: 18px 0;
+      font-size: 0.76rem; color: var(--ink-400);
+    }
+    .auth-divider::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 50%;
+      height: 1px; background: var(--cream-200); z-index: 0;
+    }
+    .auth-divider span { background: var(--white); padding: 0 10px; position: relative; z-index: 1; }
+
+    /* ================= APP WORKSPACE ================= */
+    .app-shell { display: none; min-height: 100vh; width: 100%; }
+    .app-shell.active { display: flex; }
+
     .sidebar {
-      width: 272px;
-      background: rgba(255, 255, 255, 0.92);
+      width: 274px;
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       border-right: 1px solid var(--cream-200);
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      z-index: 100;
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
       transition: transform 0.3s ease;
     }
     .brand {
-      padding: 24px 22px 18px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      padding: 22px 20px 16px;
+      display: flex; align-items: center; gap: 12px;
       border-bottom: 1px solid var(--cream-200);
     }
-    .brand-logo {
-      width: 42px; height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--sage-600), var(--lilac-600));
-      display: grid; place-items: center;
-      color: var(--white);
-      box-shadow: 0 6px 16px rgba(92, 127, 104, 0.28);
-      flex-shrink: 0;
-    }
-    .brand-text h1 { font-size: 1.25rem; font-weight: 800; color: var(--sage-900); letter-spacing: -0.02em; }
-    .brand-text span { font-size: 0.74rem; color: var(--ink-400); font-weight: 500; display: block; }
+    .brand-text h1 { font-size: 1.24rem; font-weight: 800; color: var(--sage-900); letter-spacing: -0.02em; }
+    .brand-text span { font-size: 0.73rem; color: var(--ink-400); font-weight: 600; display: block; }
 
-    .nav-scroll { flex: 1; overflow-y: auto; padding: 14px 12px; }
+    .nav-scroll { flex: 1; overflow-y: auto; padding: 12px; }
     .nav-label {
-      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--ink-400);
-      padding: 10px 12px 6px;
+      font-size: 0.67rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-400); padding: 10px 12px 6px;
     }
     .nav-btn {
       width: 100%; display: flex; align-items: center; gap: 11px;
-      padding: 11px 14px; margin-bottom: 4px;
+      padding: 10px 13px; margin-bottom: 3px;
       border: none; background: transparent; border-radius: var(--radius-sm);
-      font-family: inherit; font-size: 0.88rem; font-weight: 600;
-      color: var(--ink-600); cursor: pointer; text-align: left;
-      transition: all 0.2s ease;
+      font-family: inherit; font-size: 0.87rem; font-weight: 600;
+      color: var(--ink-600); cursor: pointer; text-align: left; transition: all 0.2s;
     }
     .nav-btn:hover { background: var(--sage-100); color: var(--sage-900); }
     .nav-btn.active {
       background: linear-gradient(135deg, var(--sage-600), var(--sage-700));
-      color: var(--white);
-      box-shadow: 0 6px 14px rgba(73, 102, 83, 0.24);
+      color: var(--white); box-shadow: 0 6px 14px rgba(73, 102, 83, 0.24);
     }
     .nav-btn i { width: 18px; height: 18px; flex-shrink: 0; }
     .nav-badge {
@@ -113,101 +239,49 @@
     }
     .nav-btn.active .nav-badge { background: rgba(255,255,255,0.22); color: var(--white); }
 
-    .sidebar-footer {
-      padding: 14px;
-      border-top: 1px solid var(--cream-200);
-      background: var(--cream-50);
-    }
-    .demo-box {
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--cream-200); background: var(--cream-50); }
+    .account-box {
       background: linear-gradient(135deg, var(--lilac-100), var(--sage-100));
-      border: 1px solid var(--lilac-200);
-      border-radius: var(--radius-md);
-      padding: 12px;
+      border: 1px solid var(--lilac-200); border-radius: var(--radius-md); padding: 11px;
     }
-    .demo-box-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .demo-pill {
-      font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+    .account-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .mode-pill {
+      font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 99px;
       background: var(--lilac-600); color: var(--white);
     }
-    .demo-box p { font-size: 0.75rem; color: var(--ink-600); line-height: 1.4; margin-bottom: 9px; }
-    .demo-actions { display: flex; gap: 6px; }
+    .account-box p { font-size: 0.74rem; color: var(--ink-600); margin-bottom: 8px; line-height: 1.35; }
 
-    /* Main Wrapper */
-    .main {
-      flex: 1;
-      margin-left: 272px;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .main { flex: 1; margin-left: 274px; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       position: sticky; top: 0; z-index: 80;
-      background: rgba(253, 251, 247, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--cream-200);
-      padding: 14px 28px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: rgba(253, 251, 247, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--cream-200); padding: 13px 26px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
     .menu-toggle {
       display: none; border: 1px solid var(--cream-200); background: var(--white);
       width: 40px; height: 40px; border-radius: 10px; place-items: center; cursor: pointer;
     }
-    .page-title h2 { font-size: 1.2rem; font-weight: 800; color: var(--sage-900); }
-    .page-title p { font-size: 0.8rem; color: var(--ink-600); }
-
+    .page-title h2 { font-size: 1.18rem; font-weight: 800; color: var(--sage-900); }
+    .page-title p { font-size: 0.79rem; color: var(--ink-600); }
     .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .biz-chip {
       display: flex; align-items: center; gap: 8px;
       background: var(--white); border: 1px solid var(--cream-200);
-      padding: 6px 13px; border-radius: 99px; font-size: 0.8rem; font-weight: 600;
+      padding: 6px 13px; border-radius: 99px; font-size: 0.79rem; font-weight: 700;
       color: var(--sage-900); box-shadow: var(--shadow-sm);
     }
     .biz-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
 
-    .content { padding: 26px 28px 48px; max-width: 1380px; width: 100%; margin: 0 auto; }
-    .section { display: none; animation: fadeIn 0.25s ease; }
+    .content { padding: 24px 26px 48px; max-width: 1380px; width: 100%; margin: 0 auto; }
+    .section { display: none; animation: fadeIn 0.24s ease; }
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Buttons & Inputs */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 9px 16px; border-radius: var(--radius-sm);
-      font-family: inherit; font-size: 0.84rem; font-weight: 600;
-      border: 1px solid transparent; cursor: pointer; transition: all 0.2s;
-      text-decoration: none;
-    }
-    .btn-sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 8px; }
-    .btn-primary { background: var(--sage-600); color: var(--white); }
-    .btn-primary:hover { background: var(--sage-700); transform: translateY(-1px); }
-    .btn-lilac { background: var(--lilac-600); color: var(--white); }
-    .btn-lilac:hover { background: var(--lilac-700); transform: translateY(-1px); }
-    .btn-outline { background: var(--white); border-color: var(--cream-200); color: var(--ink-900); }
-    .btn-outline:hover { background: var(--cream-100); border-color: var(--sage-500); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #f5c6c4; }
-    .btn-danger:hover { background: var(--danger); color: var(--white); }
-
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-group label { font-size: 0.78rem; font-weight: 700; color: var(--ink-600); }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px;
-      border: 1.5px solid var(--cream-200); border-radius: var(--radius-sm);
-      background: var(--cream-50); font-family: inherit; font-size: 0.86rem;
-      color: var(--ink-900); transition: border-color 0.2s, background 0.2s;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: var(--sage-600); background: var(--white);
-    }
-
-    /* Cards & Grids */
     .card {
-      background: var(--white);
-      border: 1px solid var(--cream-200);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
+      background: var(--white); border: 1px solid var(--cream-200);
+      border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);
     }
     .card-header {
       display: flex; align-items: center; justify-content: space-between;
@@ -216,20 +290,11 @@
     .card-title { font-size: 1.02rem; font-weight: 700; color: var(--sage-900); display: flex; align-items: center; gap: 8px; }
     .card-sub { font-size: 0.78rem; color: var(--ink-400); margin-top: 2px; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 22px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
     .kpi-card {
-      background: var(--white);
-      border: 1px solid var(--cream-200);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
+      background: var(--white); border: 1px solid var(--cream-200);
+      border-radius: var(--radius-lg); padding: 20px; position: relative;
+      overflow: hidden; box-shadow: var(--shadow-sm);
     }
     .kpi-card::after {
       content: ''; position: absolute; right: -18px; top: -18px;
@@ -240,97 +305,65 @@
     .kpi-cream::after { background: var(--warning); }
     .kpi-emerald::after { background: var(--success); }
 
-    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .kpi-icon {
-      width: 40px; height: 40px; border-radius: 12px;
-      display: grid; place-items: center;
-    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .kpi-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
     .kpi-sage .kpi-icon { background: var(--sage-100); color: var(--sage-700); }
     .kpi-lilac .kpi-icon { background: var(--lilac-100); color: var(--lilac-700); }
     .kpi-cream .kpi-icon { background: var(--warning-bg); color: var(--warning); }
     .kpi-emerald .kpi-icon { background: var(--success-bg); color: var(--success); }
 
     .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--ink-600); }
-    .kpi-value { font-size: 1.48rem; font-weight: 800; color: var(--ink-900); margin: 4px 0; letter-spacing: -0.02em; }
-    .kpi-meta { font-size: 0.75rem; color: var(--ink-400); display: flex; align-items: center; gap: 5px; }
+    .kpi-value { font-size: 1.44rem; font-weight: 800; color: var(--ink-900); margin: 4px 0; letter-spacing: -0.02em; }
+    .kpi-meta { font-size: 0.75rem; color: var(--ink-400); }
 
     .grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; margin-bottom: 20px; }
     .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
     .chart-wrap { position: relative; height: 280px; width: 100%; }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th {
-      text-align: left; padding: 11px 12px;
-      background: var(--cream-100); color: var(--ink-600);
-      font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em;
+      text-align: left; padding: 11px 12px; background: var(--cream-100); color: var(--ink-600);
+      font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em;
       border-bottom: 1px solid var(--cream-200);
     }
     td { padding: 12px; border-bottom: 1px solid var(--cream-100); vertical-align: middle; }
     tr:hover td { background: var(--cream-50); }
 
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 700;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; }
     .badge-sale { background: var(--sage-100); color: var(--sage-700); }
     .badge-expense { background: var(--lilac-100); color: var(--lilac-700); }
     .badge-ok { background: var(--success-bg); color: var(--success); }
     .badge-low { background: var(--warning-bg); color: var(--warning); }
     .badge-out { background: var(--danger-bg); color: var(--danger); }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 8px; background: var(--cream-100); padding: 5px; border-radius: 12px; width: fit-content; margin-bottom: 16px; }
-    .tab-btn {
-      padding: 7px 14px; border: none; background: transparent; border-radius: 8px;
-      font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--ink-600); cursor: pointer;
-    }
-    .tab-btn.active { background: var(--white); color: var(--sage-900); box-shadow: var(--shadow-sm); }
-
-    /* AI Consultant Chat */
-    .chat-layout { display: grid; grid-template-columns: 1fr 310px; gap: 20px; }
+    /* AI Consultant */
+    .chat-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
     .chat-box {
-      display: flex; flex-direction: column; height: 540px;
-      background: var(--white); border: 1px solid var(--cream-200); border-radius: var(--radius-lg);
-      overflow: hidden;
+      display: flex; flex-direction: column; height: 550px;
+      background: var(--white); border: 1px solid var(--cream-200); border-radius: var(--radius-lg); overflow: hidden;
     }
     .chat-header {
-      padding: 16px 20px;
-      background: linear-gradient(135deg, var(--sage-100), var(--lilac-100));
-      border-bottom: 1px solid var(--cream-200);
-      display: flex; align-items: center; justify-content: space-between;
+      padding: 15px 20px; background: linear-gradient(135deg, var(--sage-100), var(--lilac-100));
+      border-bottom: 1px solid var(--cream-200); display: flex; align-items: center; justify-content: space-between;
     }
     .chat-messages {
-      flex: 1; overflow-y: auto; padding: 18px;
-      display: flex; flex-direction: column; gap: 14px;
-      background: var(--cream-50);
+      flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 13px; background: var(--cream-50);
     }
-    .msg { max-width: 84%; padding: 13px 16px; border-radius: 16px; font-size: 0.86rem; line-height: 1.55; }
-    .msg-ai {
-      align-self: flex-start; background: var(--white);
-      border: 1px solid var(--cream-200); border-bottom-left-radius: 4px;
-      box-shadow: var(--shadow-sm);
-    }
-    .msg-user {
-      align-self: flex-end; background: var(--sage-600); color: var(--white);
-      border-bottom-right-radius: 4px;
-    }
+    .msg { max-width: 85%; padding: 13px 16px; border-radius: 16px; font-size: 0.86rem; line-height: 1.55; }
+    .msg-ai { align-self: flex-start; background: var(--white); border: 1px solid var(--cream-200); border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm); }
+    .msg-user { align-self: flex-end; background: var(--sage-600); color: var(--white); border-bottom-right-radius: 4px; }
     .msg-ai strong { color: var(--sage-700); }
     .msg-ai ul { margin: 6px 0 0 18px; }
-    .chat-input-bar {
-      padding: 12px; background: var(--white); border-top: 1px solid var(--cream-200);
-      display: flex; gap: 8px;
-    }
+    .chat-input-bar { padding: 12px; background: var(--white); border-top: 1px solid var(--cream-200); display: flex; gap: 8px; }
     .prompt-chip {
       width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px;
-      background: var(--cream-50); border: 1px solid var(--cream-200);
-      border-radius: 10px; font-family: inherit; font-size: 0.8rem; font-weight: 600;
-      color: var(--ink-900); cursor: pointer; transition: all 0.2s;
+      background: var(--cream-50); border: 1px solid var(--cream-200); border-radius: 10px;
+      font-family: inherit; font-size: 0.8rem; font-weight: 600; color: var(--ink-900); cursor: pointer; transition: all 0.2s;
     }
     .prompt-chip:hover { background: var(--lilac-100); border-color: var(--lilac-500); }
 
-    /* SWOT Matrix */
+    /* SWOT */
     .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .swot-card { border-radius: var(--radius-lg); padding: 20px; border: 1px solid var(--cream-200); }
     .swot-s { background: linear-gradient(180deg, var(--sage-100) 0%, var(--white) 45%); }
@@ -340,41 +373,32 @@
     .swot-list { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .swot-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--white); border: 1px solid var(--cream-200);
-      padding: 9px 12px; border-radius: 10px; font-size: 0.83rem;
+      background: var(--white); border: 1px solid var(--cream-200); padding: 9px 12px; border-radius: 10px; font-size: 0.83rem;
     }
 
-    /* Toast */
+    /* Toast & Modal */
     .toast {
       position: fixed; bottom: 24px; right: 24px; z-index: 999;
-      background: var(--sage-900); color: var(--white);
-      padding: 12px 18px; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
-      box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 9px;
-      transform: translateY(100px); opacity: 0; transition: all 0.3s ease;
+      background: var(--sage-900); color: var(--white); padding: 12px 18px; border-radius: 12px;
+      font-size: 0.84rem; font-weight: 600; box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 9px; transform: translateY(110px); opacity: 0; transition: all 0.3s ease;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
 
-    /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(31, 41, 35, 0.45);
-      backdrop-filter: blur(4px); z-index: 200;
-      display: none; place-items: center; padding: 16px;
+      position: fixed; inset: 0; background: rgba(30, 40, 34, 0.48); backdrop-filter: blur(4px);
+      z-index: 200; display: none; place-items: center; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      background: var(--white); border-radius: var(--radius-lg);
-      max-width: 520px; width: 100%; padding: 24px;
-      box-shadow: var(--shadow-lg); border: 1px solid var(--cream-200);
+      background: var(--white); border-radius: var(--radius-lg); max-width: 520px; width: 100%;
+      padding: 24px; box-shadow: var(--shadow-lg); border: 1px solid var(--cream-200);
     }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 90; }
 
-    .sidebar-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 90;
-    }
-
-    /* Responsive */
     @media (max-width: 1120px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .grid-2, .grid-equal, .chat-layout { grid-template-columns: 1fr; }
+      .grid-2, .grid-equal, .chat-layout, .hero-wrap { grid-template-columns: 1fr; }
     }
     @media (max-width: 840px) {
       .sidebar { transform: translateX(-100%); }
@@ -387,703 +411,951 @@
       .swot-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 520px) {
-      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .feature-mini-grid, .hero-stats { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
-
-  <!-- Sidebar Navigation -->
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-logo"><i data-lucide="sprout"></i></div>
-      <div class="brand-text">
-        <h1>GrowBiz</h1>
-        <span>UMKM Smart Analytics</span>
+  <!-- ==================== 1. HALAMAN AWAL (LANDING PAGE) ==================== -->
+  <div id="view-landing" class="public-view active">
+    <nav class="pub-nav">
+      <div class="brand-inline" onclick="switchPublicView('landing')">
+        <div class="brand-logo"><i data-lucide="sprout"></i></div>
+        <span>GrowBiz</span>
       </div>
-    </div>
+      <div class="pub-nav-actions">
+        <button class="btn btn-outline btn-sm" onclick="enterDemoMode()">Coba Mode Demo</button>
+        <button class="btn btn-outline btn-sm" onclick="switchPublicView('login')">Masuk</button>
+        <button class="btn btn-primary btn-sm" onclick="switchPublicView('register')">Daftar</button>
+      </div>
+    </nav>
 
-    <div class="nav-scroll">
-      <div class="nav-label">Ringkasan & Operasional</div>
-      <button class="nav-btn active" data-target="dashboard" onclick="navigate('dashboard')">
-        <i data-lucide="layout-dashboard"></i> Dashboard Utama
-      </button>
-      <button class="nav-btn" data-target="data-bisnis" onclick="navigate('data-bisnis')">
-        <i data-lucide="receipt"></i> Data Bisnis
-      </button>
-      <button class="nav-btn" data-target="stok" onclick="navigate('stok')">
-        <i data-lucide="package"></i> Manajemen Stok
-        <span class="nav-badge" id="lowStockBadge">0</span>
-      </button>
-
-      <div class="nav-label">Analisis & Strategi</div>
-      <button class="nav-btn" data-target="keuangan" onclick="navigate('keuangan')">
-        <i data-lucide="calculator"></i> Analisis Keuangan
-      </button>
-      <button class="nav-btn" data-target="penjualan" onclick="navigate('penjualan')">
-        <i data-lucide="trending-up"></i> Analisis Penjualan
-      </button>
-      <button class="nav-btn" data-target="prediksi" onclick="navigate('prediksi')">
-        <i data-lucide="sparkles"></i> Prediksi Bisnis
-      </button>
-      <button class="nav-btn" data-target="swot" onclick="navigate('swot')">
-        <i data-lucide="grid-2x2"></i> Analisis SWOT
-      </button>
-
-      <div class="nav-label">Asisten & Utilitas</div>
-      <button class="nav-btn" data-target="ai-consultant" onclick="navigate('ai-consultant')">
-        <i data-lucide="bot"></i> AI Business Consultant
-      </button>
-      <button class="nav-btn" data-target="laporan" onclick="navigate('laporan')">
-        <i data-lucide="file-down"></i> Laporan Bisnis
-      </button>
-      <button class="nav-btn" data-target="pengaturan" onclick="navigate('pengaturan')">
-        <i data-lucide="settings"></i> Pengaturan Profil
-      </button>
-    </div>
-
-    <div class="sidebar-footer">
-      <div class="demo-box">
-        <div class="demo-box-top">
-          <span class="demo-pill" id="modeBadge">MODE DEMO</span>
-          <span style="font-size:0.72rem;font-weight:700;color:var(--sage-700);" id="txCountSide">0 data</span>
+    <div class="hero-wrap">
+      <div>
+        <div class="hero-pill"><i data-lucide="sparkles" style="width:15px;height:15px;"></i> Platform Manajemen & Analisis UMKM Terpadu</div>
+        <h1 class="hero-title">Kelola Keuangan, Stok & Strategi <span>UMKM</span> dalam Satu Dashboard.</h1>
+        <p class="hero-desc">
+          <strong>GrowBiz</strong> membantu pelaku UMKM mencatat transaksi harian, menghitung HPP & laba bersih otomatis, memantau stok masuk/keluar, hingga merancang proyeksi pertumbuhan bisnis dengan tampilan yang bersih dan mudah dipahami.
+        </p>
+        <div class="hero-cta-row">
+          <button class="btn btn-primary btn-lg" onclick="switchPublicView('register')">
+            <i data-lucide="rocket"></i> Mulai Sekarang
+          </button>
+          <button class="btn btn-lilac btn-lg" onclick="enterDemoMode()">
+            <i data-lucide="play-circle"></i> Coba Mode Demo
+          </button>
+          <button class="btn btn-outline btn-lg" onclick="switchPublicView('login')">
+            <i data-lucide="log-in"></i> Masuk
+          </button>
         </div>
-        <p id="modeDesc">Menggunakan data contoh UMKM Kopi & Roti untuk simulasi langsung.</p>
-        <div class="demo-actions">
-          <button class="btn btn-sm btn-lilac" style="flex:1;" onclick="loadDemoData()">Reset Demo</button>
-          <button class="btn btn-sm btn-outline" style="flex:1;" onclick="startBlankMode()">Mulai Kosong</button>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>10 Modul</strong>
+            <span>Keuangan, Stok, SWOT & Laporan</span>
+          </div>
+          <div class="hero-stat">
+            <strong>Real-Time</strong>
+            <span>Grafik & HPP terhitung otomatis</span>
+          </div>
+          <div class="hero-stat">
+            <strong>100% Web</strong>
+            <span>Responsif di Laptop & HP</span>
+          </div>
         </div>
       </div>
-    </div>
-  </aside>
 
-  <!-- Main Area -->
-  <div class="main">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Buka Menu">
-          <i data-lucide="menu"></i>
+      <div class="hero-preview-card">
+        <div class="preview-badge-float">Siap Pakai • Tanpa Instalasi</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--ink-400);font-weight:700;">SIMULASI PERFORMA UMKM</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--sage-900);">Ringkasan Bisnis Terintegrasi</div>
+          </div>
+          <span class="badge badge-sale">+24.8% Margin</span>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--sage-100),var(--lilac-100));padding:16px;border-radius:16px;border:1px solid var(--cream-200);">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px;">
+            <span style="color:var(--ink-600);">Omzet Bulan Berjalan</span>
+            <strong style="color:var(--sage-900);">Rp 6.458.000</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px;">
+            <span style="color:var(--ink-600);">Total HPP & Operasional</span>
+            <strong style="color:var(--lilac-700);">Rp 3.986.000</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;padding-top:8px;border-top:1px dashed var(--cream-200);">
+            <strong style="color:var(--sage-900);">Keuntungan Bersih</strong>
+            <strong style="color:var(--success);">Rp 2.472.000</strong>
+          </div>
+        </div>
+
+        <div class="feature-mini-grid">
+          <div class="feature-mini-item">
+            <i data-lucide="calculator" style="color:var(--sage-600);width:20px;"></i>
+            <h4>Analisis Keuangan</h4>
+            <p>Hitung omzet, HPP, laba kotor, laba bersih & simulasi BEP.</p>
+          </div>
+          <div class="feature-mini-item">
+            <i data-lucide="package" style="color:var(--lilac-600);width:20px;"></i>
+            <h4>Stok Masuk & Keluar</h4>
+            <p>Kontrol mutasi persediaan & peringatan stok menipis.</p>
+          </div>
+          <div class="feature-mini-item">
+            <i data-lucide="bot" style="color:var(--sage-600);width:20px;"></i>
+            <h4>AI Business Consultant</h4>
+            <p>Konsultasi strategi berbasis data transaksi bisnis Anda.</p>
+          </div>
+          <div class="feature-mini-item">
+            <i data-lucide="file-down" style="color:var(--lilac-600);width:20px;"></i>
+            <h4>Ekspor Laporan</h4>
+            <p>Unduh laporan eksekutif HTML/PDF, CSV & backup JSON.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. HALAMAN LOGIN ==================== -->
+  <div id="view-login" class="public-view">
+    <nav class="pub-nav">
+      <div class="brand-inline" onclick="switchPublicView('landing')">
+        <div class="brand-logo"><i data-lucide="sprout"></i></div>
+        <span>GrowBiz</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="switchPublicView('landing')">← Kembali ke Beranda</button>
+    </nav>
+
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand-logo" style="margin:0 auto;"><i data-lucide="lock"></i></div>
+          <h2>Masuk ke GrowBiz</h2>
+          <p>Kelola data bisnis dan pantau perkembangan UMKM Anda</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group" style="margin-bottom:14px;">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="nama@bisnisanda.com" required />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Masukkan password Anda" required />
+          </div>
+
+          <div class="auth-links">
+            <button type="button" class="link-btn" onclick="openForgotModal()">Lupa Password?</button>
+            <span>Belum punya akun? <button type="button" class="link-btn" onclick="switchPublicView('register')">Daftar Akun</button></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">
+            <i data-lucide="log-in"></i> Login ke Dashboard
+          </button>
+        </form>
+
+        <div class="auth-divider"><span>atau coba tanpa akun</span></div>
+
+        <button type="button" class="btn btn-lilac" style="width:100%;padding:11px;" onclick="enterDemoMode()">
+          <i data-lucide="sparkles"></i> Masuk dengan Mode Demo
         </button>
-        <div class="page-title">
-          <h2 id="headerTitle">Dashboard Utama</h2>
-          <p id="headerSubtitle">Pantau performa omzet, pengeluaran, dan laba bersih secara real-time</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. HALAMAN REGISTRASI ==================== -->
+  <div id="view-register" class="public-view">
+    <nav class="pub-nav">
+      <div class="brand-inline" onclick="switchPublicView('landing')">
+        <div class="brand-logo"><i data-lucide="sprout"></i></div>
+        <span>GrowBiz</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="switchPublicView('landing')">← Kembali ke Beranda</button>
+    </nav>
+
+    <div class="auth-container">
+      <div class="auth-card" style="max-width:500px;">
+        <div class="auth-header">
+          <div class="brand-logo" style="margin:0 auto;"><i data-lucide="user-plus"></i></div>
+          <h2>Buat Akun GrowBiz</h2>
+          <p>Mulai pembukuan dan analisis cerdas untuk usaha Anda</p>
+        </div>
+
+        <form onsubmit="handleRegister(event)">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Nama Pengguna</label>
+            <input type="text" id="regUserName" placeholder="Contoh: Rina Wijaya" required />
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Nama Bisnis</label>
+            <input type="text" id="regBizName" placeholder="Contoh: Kedai Kopi Nusantara" required />
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Email</label>
+            <input type="email" id="regEmail" placeholder="rina@kopinusantara.id" required />
+          </div>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="regPassword" minlength="6" placeholder="Min. 6 karakter" required />
+            </div>
+            <div class="form-group">
+              <label>Konfirmasi Password</label>
+              <input type="password" id="regConfirmPassword" minlength="6" placeholder="Ulangi password" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">
+            <i data-lucide="check-circle"></i> Daftar & Masuk Dashboard
+          </button>
+        </form>
+
+        <div style="text-align:center;margin-top:16px;font-size:0.82rem;color:var(--ink-600);">
+          Sudah memiliki akun? <button type="button" class="link-btn" onclick="switchPublicView('login')">Masuk di sini</button>
         </div>
       </div>
-      <div class="topbar-right">
-        <div class="biz-chip">
-          <span class="biz-dot"></span>
-          <span id="topBizName">Kopi Senja & Bakery</span>
+    </div>
+  </div>
+
+  <!-- ==================== 4. WORKSPACE UTAMA (DASHBOARD & 10 FITUR) ==================== -->
+  <div id="app-shell" class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo"><i data-lucide="sprout"></i></div>
+        <div class="brand-text">
+          <h1>GrowBiz</h1>
+          <span>UMKM Smart Analytics</span>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="navigate('data-bisnis')">
-          <i data-lucide="plus"></i> Catat Transaksi
+      </div>
+
+      <div class="nav-scroll">
+        <div class="nav-label">Ringkasan & Operasional</div>
+        <button class="nav-btn active" data-target="dashboard" onclick="navigate('dashboard')">
+          <i data-lucide="layout-dashboard"></i> Dashboard
+        </button>
+        <button class="nav-btn" data-target="data-bisnis" onclick="navigate('data-bisnis')">
+          <i data-lucide="receipt"></i> Data Bisnis
+        </button>
+        <button class="nav-btn" data-target="stok" onclick="navigate('stok')">
+          <i data-lucide="package"></i> Manajemen Stok
+          <span class="nav-badge" id="lowStockBadge">0</span>
+        </button>
+
+        <div class="nav-label">Analisis & Strategi</div>
+        <button class="nav-btn" data-target="keuangan" onclick="navigate('keuangan')">
+          <i data-lucide="calculator"></i> Analisis Keuangan
+        </button>
+        <button class="nav-btn" data-target="penjualan" onclick="navigate('penjualan')">
+          <i data-lucide="trending-up"></i> Analisis Penjualan
+        </button>
+        <button class="nav-btn" data-target="prediksi" onclick="navigate('prediksi')">
+          <i data-lucide="sparkles"></i> Prediksi Bisnis
+        </button>
+        <button class="nav-btn" data-target="swot" onclick="navigate('swot')">
+          <i data-lucide="grid-2x2"></i> Analisis SWOT
+        </button>
+
+        <div class="nav-label">Asisten & Laporan</div>
+        <button class="nav-btn" data-target="ai-consultant" onclick="navigate('ai-consultant')">
+          <i data-lucide="bot"></i> AI Business Consultant
+        </button>
+        <button class="nav-btn" data-target="laporan" onclick="navigate('laporan')">
+          <i data-lucide="file-down"></i> Laporan Bisnis
+        </button>
+        <button class="nav-btn" data-target="pengaturan" onclick="navigate('pengaturan')">
+          <i data-lucide="settings"></i> Pengaturan
         </button>
       </div>
-    </header>
 
-    <main class="content">
-
-      <!-- 1. DASHBOARD -->
-      <section id="sec-dashboard" class="section active">
-        <div class="kpi-grid">
-          <div class="kpi-card kpi-sage">
-            <div class="kpi-top">
-              <span class="kpi-label">Total Omzet</span>
-              <div class="kpi-icon"><i data-lucide="wallet"></i></div>
-            </div>
-            <div class="kpi-value" id="kpiOmzet">Rp 0</div>
-            <div class="kpi-meta" id="kpiOmzetMeta">0 transaksi penjualan</div>
+      <div class="sidebar-footer">
+        <div class="account-box">
+          <div class="account-top">
+            <span class="mode-pill" id="modeBadge">MODE DEMO</span>
+            <span style="font-size:0.72rem;font-weight:700;color:var(--sage-800);" id="sideUserName">Pengunjung Demo</span>
           </div>
-          <div class="kpi-card kpi-lilac">
-            <div class="kpi-top">
-              <span class="kpi-label">Total Pengeluaran & HPP</span>
-              <div class="kpi-icon"><i data-lucide="credit-card"></i></div>
-            </div>
-            <div class="kpi-value" id="kpiExpense">Rp 0</div>
-            <div class="kpi-meta" id="kpiExpenseMeta">HPP + Biaya Operasional</div>
-          </div>
-          <div class="kpi-card kpi-emerald">
-            <div class="kpi-top">
-              <span class="kpi-label">Keuntungan Bersih</span>
-              <div class="kpi-icon"><i data-lucide="badge-dollar-sign"></i></div>
-            </div>
-            <div class="kpi-value" id="kpiProfit">Rp 0</div>
-            <div class="kpi-meta" id="kpiMarginMeta">Margin bersih: 0%</div>
-          </div>
-          <div class="kpi-card kpi-cream">
-            <div class="kpi-top">
-              <span class="kpi-label">Nilai Aset Stok</span>
-              <div class="kpi-icon"><i data-lucide="boxes"></i></div>
-            </div>
-            <div class="kpi-value" id="kpiStockVal">Rp 0</div>
-            <div class="kpi-meta" id="kpiStockMeta">0 SKU aktif terdaftar</div>
+          <p id="modeDesc">Simulasi aktif. Anda bisa mencoba semua fitur atau membuat akun pribadi.</p>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-outline" style="flex:1;" onclick="resetCurrentWorkspace()">Reset Data</button>
+            <button class="btn btn-sm btn-danger" style="flex:1;" onclick="logoutUser()">Keluar</button>
           </div>
         </div>
+      </div>
+    </aside>
 
-        <div class="grid-2">
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="page-title">
+            <h2 id="headerTitle">Dashboard</h2>
+            <p id="headerSubtitle">Ringkasan omzet, pengeluaran, laba bersih, dan grafik perkembangan usaha</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="biz-chip">
+            <span class="biz-dot"></span>
+            <span id="topBizName">Kopi Senja & Bakery</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="navigate('data-bisnis')">
+            <i data-lucide="plus"></i> Catat Transaksi
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section id="sec-dashboard" class="section active">
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-sage">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Omzet</span>
+                <div class="kpi-icon"><i data-lucide="wallet"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiOmzet">Rp 0</div>
+              <div class="kpi-meta" id="kpiOmzetMeta">0 transaksi penjualan</div>
+            </div>
+            <div class="kpi-card kpi-lilac">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Pengeluaran & HPP</span>
+                <div class="kpi-icon"><i data-lucide="credit-card"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiExpense">Rp 0</div>
+              <div class="kpi-meta" id="kpiExpenseMeta">HPP + Biaya Operasional</div>
+            </div>
+            <div class="kpi-card kpi-emerald">
+              <div class="kpi-top">
+                <span class="kpi-label">Laba Bersih</span>
+                <div class="kpi-icon"><i data-lucide="badge-dollar-sign"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiProfit">Rp 0</div>
+              <div class="kpi-meta" id="kpiMarginMeta">Net Margin: 0%</div>
+            </div>
+            <div class="kpi-card kpi-cream">
+              <div class="kpi-top">
+                <span class="kpi-label">Nilai Stok Tersedia</span>
+                <div class="kpi-icon"><i data-lucide="boxes"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiStockVal">Rp 0</div>
+              <div class="kpi-meta" id="kpiStockMeta">0 produk terdaftar</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="bar-chart-3" style="color:var(--sage-600)"></i> Grafik Tren Omzet, Pengeluaran & Laba</div>
+                  <div class="card-sub">Diperbarui otomatis saat Anda menambah, mengedit, atau menghapus data</div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="mainTrendChart"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="pie-chart" style="color:var(--lilac-600)"></i> Struktur Biaya & Laba</div>
+                  <div class="card-sub">Proporsi HPP, Operasional, dan Keuntungan Bersih</div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="financePieChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-equal">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="clock" style="color:var(--sage-600)"></i> Transaksi Terakhir</div>
+                <button class="btn btn-outline btn-sm" onclick="navigate('data-bisnis')">Kelola Semua</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Nominal</th></tr></thead>
+                  <tbody id="recentTxBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="lightbulb" style="color:var(--lilac-600)"></i> Ringkasan Analisis Otomatis</div>
+                <button class="btn btn-lilac btn-sm" onclick="navigate('ai-consultant')">Konsultasi AI</button>
+              </div>
+              <div id="quickInsightsBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. DATA BISNIS -->
+        <section id="sec-data-bisnis" class="section">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i data-lucide="plus-circle" style="color:var(--sage-600)"></i> Tambah Data Penjualan / Pengeluaran</div>
+                <div class="card-sub">Penjualan produk dari katalog otomatis mengurangi stok tersedia dan mencatat riwayat stok keluar</div>
+              </div>
+            </div>
+
+            <form id="txForm" onsubmit="handleTxSubmit(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Jenis Transaksi</label>
+                  <select id="txType" onchange="toggleTxFields()">
+                    <option value="sale">Penjualan (Pemasukan)</option>
+                    <option value="expense">Pengeluaran Operasional</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Tanggal</label>
+                  <input type="date" id="txDate" required />
+                </div>
+                <div class="form-group" id="productSelectGroup">
+                  <label>Pilih Produk Katalog</label>
+                  <select id="txProductId" onchange="autofillProductPrice()">
+                    <option value="">-- Penjualan Manual / Non-Katalog --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Nama Item / Keterangan</label>
+                  <input type="text" id="txTitle" placeholder="Contoh: Kopi Susu Gula Aren / Listrik" required />
+                </div>
+                <div class="form-group" id="qtyGroup">
+                  <label>Jumlah (Qty)</label>
+                  <input type="number" id="txQty" min="1" value="1" oninput="recalcTxTotal()" />
+                </div>
+                <div class="form-group" id="unitPriceGroup">
+                  <label>Harga Satuan (Rp)</label>
+                  <input type="number" id="txUnitPrice" min="0" value="0" oninput="recalcTxTotal()" />
+                </div>
+                <div class="form-group">
+                  <label>Total Nominal (Rp)</label>
+                  <input type="number" id="txAmount" min="0" required />
+                </div>
+                <div class="form-group">
+                  <label>Kategori</label>
+                  <select id="txCategory">
+                    <option value="Penjualan Produk">Penjualan Produk</option>
+                    <option value="Bahan Baku">Bahan Baku</option>
+                    <option value="Operasional & Listrik">Operasional & Listrik</option>
+                    <option value="Gaji & SDM">Gaji & SDM</option>
+                    <option value="Pemasaran">Pemasaran</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;">
+                <button type="reset" class="btn btn-outline" onclick="setTimeout(toggleTxFields,10)">Reset</button>
+                <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Simpan Data</button>
+              </div>
+            </form>
+          </div>
+
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title"><i data-lucide="bar-chart-3" style="color:var(--sage-600)"></i> Tren Omzet, Pengeluaran & Laba</div>
-                <div class="card-sub">Grafik otomatis diperbarui setiap kali transaksi ditambahkan atau diubah</div>
+                <div class="card-title"><i data-lucide="list-ordered" style="color:var(--lilac-600)"></i> Daftar Transaksi Bisnis</div>
+                <div class="card-sub">Edit atau hapus transaksi — seluruh grafik dan laporan akan langsung menyesuaikan</div>
               </div>
-            </div>
-            <div class="chart-wrap">
-              <canvas id="mainTrendChart"></canvas>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title"><i data-lucide="pie-chart" style="color:var(--lilac-600)"></i> Komposisi Keuangan</div>
-                <div class="card-sub">Perbandingan HPP, Operasional, dan Laba Bersih</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="filterTxType" onchange="renderTxTable()" style="width:auto;">
+                  <option value="all">Semua Jenis</option>
+                  <option value="sale">Penjualan Saja</option>
+                  <option value="expense">Pengeluaran Saja</option>
+                </select>
+                <input type="text" id="searchTx" placeholder="Cari transaksi..." oninput="renderTxTable()" style="width:200px;" />
               </div>
-            </div>
-            <div class="chart-wrap">
-              <canvas id="financePieChart"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-equal">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><i data-lucide="clock" style="color:var(--sage-600)"></i> Transaksi Terbaru</div>
-              <button class="btn btn-outline btn-sm" onclick="navigate('data-bisnis')">Lihat Semua</button>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Nominal</th></tr>
+                  <tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Jenis</th><th>Qty</th><th>Total</th><th>Aksi</th></tr>
                 </thead>
-                <tbody id="recentTxBody"></tbody>
+                <tbody id="txTableBody"></tbody>
               </table>
             </div>
           </div>
+        </section>
+
+        <!-- 3. ANALISIS KEUANGAN -->
+        <section id="sec-keuangan" class="section">
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-sage">
+              <div class="kpi-label">Omzet (Pendapatan Kotor)</div>
+              <div class="kpi-value" id="finOmzet">Rp 0</div>
+              <div class="kpi-meta">100% dari penjualan tercatat</div>
+            </div>
+            <div class="kpi-card kpi-cream">
+              <div class="kpi-label">Harga Pokok Penjualan (HPP)</div>
+              <div class="kpi-value" id="finHpp">Rp 0</div>
+              <div class="kpi-meta" id="finHppRatio">Rasio HPP: 0%</div>
+            </div>
+            <div class="kpi-card kpi-lilac">
+              <div class="kpi-label">Laba Kotor (Gross Profit)</div>
+              <div class="kpi-value" id="finGross">Rp 0</div>
+              <div class="kpi-meta" id="finGrossMargin">Gross Margin: 0%</div>
+            </div>
+            <div class="kpi-card kpi-emerald">
+              <div class="kpi-label">Laba Bersih (Net Profit)</div>
+              <div class="kpi-value" id="finNet">Rp 0</div>
+              <div class="kpi-meta" id="finNetMargin">Net Margin: 0%</div>
+            </div>
+          </div>
+
+          <div class="grid-equal">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="file-spreadsheet" style="color:var(--sage-600)"></i> Laporan Laba Rugi Otomatis</div>
+                  <div class="card-sub">Dihitung real-time dari transaksi penjualan, HPP produk, dan beban operasional</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table><tbody id="incomeStatementBody"></tbody></table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="sliders" style="color:var(--lilac-600)"></i> Kalkulator Simulasi HPP & BEP</div>
+                  <div class="card-sub">Uji kelayakan harga jual dan target penjualan bulanan</div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>HPP per Unit (Rp)</label>
+                  <input type="number" id="simHpp" value="9000" oninput="runFinanceSimulator()" />
+                </div>
+                <div class="form-group">
+                  <label>Harga Jual per Unit (Rp)</label>
+                  <input type="number" id="simPrice" value="22000" oninput="runFinanceSimulator()" />
+                </div>
+                <div class="form-group">
+                  <label>Biaya Tetap Bulanan (Rp)</label>
+                  <input type="number" id="simFixed" value="3000000" oninput="runFinanceSimulator()" />
+                </div>
+                <div class="form-group">
+                  <label>Target Penjualan (Unit)</label>
+                  <input type="number" id="simTargetQty" value="400" oninput="runFinanceSimulator()" />
+                </div>
+              </div>
+              <div id="simResultBox" style="margin-top:16px;padding:16px;border-radius:14px;background:var(--cream-50);border:1px solid var(--cream-200);"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ANALISIS PENJUALAN -->
+        <section id="sec-penjualan" class="section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="award" style="color:var(--sage-600)"></i> Grafik Produk Terlaris</div>
+                  <div class="card-sub">Perbandingan omzet dan profit kotor setiap produk</div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="topProductsChart"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="activity" style="color:var(--lilac-600)"></i> Ringkasan Performa Penjualan</div>
+                  <div class="card-sub">Indikator utama efektivitas penjualan</div>
+                </div>
+              </div>
+              <div id="salesMetricsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+          </div>
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title"><i data-lucide="lightbulb" style="color:var(--lilac-600)"></i> Ringkasan Insight Cepat</div>
-              <button class="btn btn-lilac btn-sm" onclick="navigate('ai-consultant')">Tanya AI</button>
-            </div>
-            <div id="quickInsightsBox" style="display:flex;flex-direction:column;gap:10px;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. DATA BISNIS -->
-      <section id="sec-data-bisnis" class="section">
-        <div class="card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div>
-              <div class="card-title"><i data-lucide="plus-circle" style="color:var(--sage-600)"></i> Tambah Catatan Penjualan / Pengeluaran</div>
-              <div class="card-sub">Penjualan produk otomatis menghitung HPP dan mengurangi stok produk terkait</div>
-            </div>
-          </div>
-
-          <form id="txForm" onsubmit="handleTxSubmit(event)">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Jenis Transaksi</label>
-                <select id="txType" onchange="toggleTxFields()">
-                  <option value="sale">Penjualan (Pemasukan)</option>
-                  <option value="expense">Pengeluaran Operasional</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Tanggal</label>
-                <input type="date" id="txDate" required />
-              </div>
-              <div class="form-group" id="productSelectGroup">
-                <label>Pilih Produk (Opsional / Katalog)</label>
-                <select id="txProductId" onchange="autofillProductPrice()">
-                  <option value="">-- Penjualan Manual / Non-Katalog --</option>
-                </select>
-              </div>
-              <div class="form-group" id="manualNameGroup">
-                <label>Nama Item / Keterangan</label>
-                <input type="text" id="txTitle" placeholder="Contoh: Kopi Susu Gula Aren / Listrik" required />
-              </div>
-              <div class="form-group" id="qtyGroup">
-                <label>Jumlah (Qty)</label>
-                <input type="number" id="txQty" min="1" value="1" oninput="recalcTxTotal()" />
-              </div>
-              <div class="form-group" id="unitPriceGroup">
-                <label>Harga Satuan (Rp)</label>
-                <input type="number" id="txUnitPrice" min="0" value="0" oninput="recalcTxTotal()" />
-              </div>
-              <div class="form-group">
-                <label>Total Nominal (Rp)</label>
-                <input type="number" id="txAmount" min="0" required />
-              </div>
-              <div class="form-group">
-                <label>Kategori</label>
-                <select id="txCategory">
-                  <option value="Penjualan Produk">Penjualan Produk</option>
-                  <option value="Bahan Baku">Bahan Baku</option>
-                  <option value="Operasional & Listrik">Operasional & Listrik</option>
-                  <option value="Gaji & SDM">Gaji & SDM</option>
-                  <option value="Pemasaran">Pemasaran</option>
-                  <option value="Lainnya">Lainnya</option>
-                </select>
-              </div>
-            </div>
-            <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;">
-              <button type="reset" class="btn btn-outline" onclick="setTimeout(toggleTxFields,10)">Reset Form</button>
-              <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Simpan Transaksi</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title"><i data-lucide="list-ordered" style="color:var(--lilac-600)"></i> Riwayat Transaksi Bisnis</div>
-              <div class="card-sub">Kelola seluruh catatan pemasukan dan pengeluaran usaha</div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <select id="filterTxType" onchange="renderTxTable()" style="width:auto;">
-                <option value="all">Semua Jenis</option>
-                <option value="sale">Penjualan Saja</option>
-                <option value="expense">Pengeluaran Saja</option>
-              </select>
-              <input type="text" id="searchTx" placeholder="Cari keterangan..." oninput="renderTxTable()" style="width:200px;" />
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th>Keterangan</th>
-                  <th>Kategori</th>
-                  <th>Jenis</th>
-                  <th>Qty</th>
-                  <th>Total</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="txTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. ANALISIS KEUANGAN -->
-      <section id="sec-keuangan" class="section">
-        <div class="kpi-grid">
-          <div class="kpi-card kpi-sage">
-            <div class="kpi-label">Pendapatan Kotor (Omzet)</div>
-            <div class="kpi-value" id="finOmzet">Rp 0</div>
-            <div class="kpi-meta">100% dari total penjualan</div>
-          </div>
-          <div class="kpi-card kpi-cream">
-            <div class="kpi-label">Harga Pokok Penjualan (HPP)</div>
-            <div class="kpi-value" id="finHpp">Rp 0</div>
-            <div class="kpi-meta" id="finHppRatio">Rasio HPP: 0%</div>
-          </div>
-          <div class="kpi-card kpi-lilac">
-            <div class="kpi-label">Laba Kotor (Gross Profit)</div>
-            <div class="kpi-value" id="finGross">Rp 0</div>
-            <div class="kpi-meta" id="finGrossMargin">Gross Margin: 0%</div>
-          </div>
-          <div class="kpi-card kpi-emerald">
-            <div class="kpi-label">Laba Bersih (Net Profit)</div>
-            <div class="kpi-value" id="finNet">Rp 0</div>
-            <div class="kpi-meta" id="finNetMargin">Net Margin: 0%</div>
-          </div>
-        </div>
-
-        <div class="grid-equal">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title"><i data-lucide="file-spreadsheet" style="color:var(--sage-600)"></i> Laporan Laba Rugi Ringkas</div>
-                <div class="card-sub">Perhitungan otomatis standar akuntansi UMKM</div>
-              </div>
+              <div class="card-title"><i data-lucide="trophy" style="color:var(--sage-600)"></i> Peringkat Produk Berdasarkan Omzet & Unit</div>
             </div>
             <div class="table-wrap">
               <table>
-                <tbody id="incomeStatementBody"></tbody>
+                <thead>
+                  <tr><th>Peringkat</th><th>Nama Produk</th><th>Unit Terjual</th><th>Total Omzet</th><th>Laba Kotor</th><th>Kontribusi Omzet</th></tr>
+                </thead>
+                <tbody id="productRankBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. MANAJEMEN STOK (STOK MASUK, STOK KELUAR, STOK TERSEDIA) -->
+        <section id="sec-stok" class="section">
+          <div class="grid-equal">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="package-plus" style="color:var(--sage-600)"></i> Tambah Produk Baru ke Katalog</div>
+                  <div class="card-sub">Daftarkan produk beserta HPP, harga jual, dan stok awal</div>
+                </div>
+              </div>
+              <form onsubmit="handleProductSubmit(event)">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Nama Produk</label>
+                    <input type="text" id="prodName" placeholder="Contoh: Es Kopi Klepon" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Kategori</label>
+                    <input type="text" id="prodCat" placeholder="Minuman / Makanan" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Harga Modal / HPP (Rp)</label>
+                    <input type="number" id="prodCost" min="0" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Harga Jual (Rp)</label>
+                    <input type="number" id="prodPrice" min="0" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Stok Awal</label>
+                    <input type="number" id="prodStock" min="0" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Batas Stok Minimum</label>
+                    <input type="number" id="prodMin" min="1" value="10" required />
+                  </div>
+                </div>
+                <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+                  <button type="submit" class="btn btn-primary"><i data-lucide="plus"></i> Simpan Produk</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="arrow-left-right" style="color:var(--lilac-600)"></i> Catat Stok Masuk / Stok Keluar</div>
+                  <div class="card-sub">Rekam penambahan stok (restock) atau barang keluar/rusak secara terukur</div>
+                </div>
+              </div>
+              <form onsubmit="handleStockMovement(event)">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Pilih Produk</label>
+                    <select id="moveProductId" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label>Jenis Mutasi Stok</label>
+                    <select id="moveType">
+                      <option value="in">Stok Masuk (+ Tambah Persediaan)</option>
+                      <option value="out">Stok Keluar (- Pengurangan / Rusak)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Jumlah Unit</label>
+                    <input type="number" id="moveQty" min="1" value="10" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Catatan Mutasi</label>
+                    <input type="text" id="moveNote" placeholder="Contoh: Restock supplier / Tester" required />
+                  </div>
+                </div>
+                <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+                  <button type="submit" class="btn btn-lilac"><i data-lucide="refresh-cw"></i> Proses Mutasi Stok</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="warehouse" style="color:var(--sage-600)"></i> Tabel Stok Tersedia & Rekap Mutasi</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Produk</th>
+                    <th>Kategori</th>
+                    <th>HPP</th>
+                    <th>Harga Jual</th>
+                    <th>Total Masuk</th>
+                    <th>Total Keluar</th>
+                    <th>Stok Tersedia</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="stockTableBody"></tbody>
               </table>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <div class="card-title"><i data-lucide="sliders" style="color:var(--lilac-600)"></i> Kalkulator Simulasi HPP & Harga Jual</div>
-                <div class="card-sub">Hitung titik impas (BEP) dan margin keuntungan per produk</div>
-              </div>
+              <div class="card-title"><i data-lucide="history" style="color:var(--lilac-600)"></i> Riwayat Stok Masuk & Stok Keluar</div>
             </div>
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Biaya Bahan & Kemasan / Unit (Rp)</label>
-                <input type="number" id="simHpp" value="9500" oninput="runFinanceSimulator()" />
-              </div>
-              <div class="form-group">
-                <label>Harga Jual / Unit (Rp)</label>
-                <input type="number" id="simPrice" value="22000" oninput="runFinanceSimulator()" />
-              </div>
-              <div class="form-group">
-                <label>Biaya Tetap Bulanan (Rp)</label>
-                <input type="number" id="simFixed" value="3500000" oninput="runFinanceSimulator()" />
-              </div>
-              <div class="form-group">
-                <label>Target Unit Terjual / Bulan</label>
-                <input type="number" id="simTargetQty" value="450" oninput="runFinanceSimulator()" />
-              </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tanggal</th><th>Produk</th><th>Jenis Mutasi</th><th>Jumlah</th><th>Keterangan</th></tr>
+                </thead>
+                <tbody id="stockLogBody"></tbody>
+              </table>
             </div>
-            <div id="simResultBox" style="margin-top:16px;padding:16px;border-radius:14px;background:var(--cream-50);border:1px solid var(--cream-200);"></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 4. ANALISIS PENJUALAN -->
-      <section id="sec-penjualan" class="section">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title"><i data-lucide="award" style="color:var(--sage-600)"></i> Grafik Produk Terlaris (Omzet & Unit)</div>
-                <div class="card-sub">Kontribusi setiap produk terhadap total penjualan</div>
-              </div>
-            </div>
-            <div class="chart-wrap">
-              <canvas id="topProductsChart"></canvas>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title"><i data-lucide="activity" style="color:var(--lilac-600)"></i> Metrik Performa Penjualan</div>
-                <div class="card-sub">Indikator efektivitas transaksi</div>
-              </div>
-            </div>
-            <div id="salesMetricsList" style="display:flex;flex-direction:column;gap:12px;"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title"><i data-lucide="trophy" style="color:var(--sage-600)"></i> Peringkat Performa Produk</div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Peringkat</th>
-                  <th>Nama Produk</th>
-                  <th>Unit Terjual</th>
-                  <th>Total Omzet</th>
-                  <th>Total Profit Produk</th>
-                  <th>Kontribusi</th>
-                </tr>
-              </thead>
-              <tbody id="productRankBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. MANAJEMEN STOK -->
-      <section id="sec-stok" class="section">
-        <div class="card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div>
-              <div class="card-title"><i data-lucide="package-plus" style="color:var(--sage-600)"></i> Tambah / Update Katalog Produk</div>
-              <div class="card-sub">Produk yang terdaftar dapat dipilih langsung saat mencatat transaksi penjualan</div>
-            </div>
-          </div>
-          <form onsubmit="handleProductSubmit(event)">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Nama Produk</label>
-                <input type="text" id="prodName" placeholder="Contoh: Croissant Butter" required />
-              </div>
-              <div class="form-group">
-                <label>Kategori</label>
-                <input type="text" id="prodCat" placeholder="Minuman / Bakery / Retail" required />
-              </div>
-              <div class="form-group">
-                <label>Harga Modal / HPP (Rp)</label>
-                <input type="number" id="prodCost" min="0" required />
-              </div>
-              <div class="form-group">
-                <label>Harga Jual (Rp)</label>
-                <input type="number" id="prodPrice" min="0" required />
-              </div>
-              <div class="form-group">
-                <label>Stok Awal</label>
-                <input type="number" id="prodStock" min="0" required />
-              </div>
-              <div class="form-group">
-                <label>Batas Stok Minimum</label>
-                <input type="number" id="prodMin" min="1" value="10" required />
-              </div>
-            </div>
-            <div style="margin-top:14px;display:flex;justify-content:flex-end;">
-              <button type="submit" class="btn btn-primary"><i data-lucide="plus"></i> Tambah ke Katalog</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title"><i data-lucide="warehouse" style="color:var(--lilac-600)"></i> Daftar Persediaan Produk</div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Produk</th>
-                  <th>Kategori</th>
-                  <th>HPP</th>
-                  <th>Harga Jual</th>
-                  <th>Margin</th>
-                  <th>Sisa Stok</th>
-                  <th>Status</th>
-                  <th>Aksi Cepat</th>
-                </tr>
-              </thead>
-              <tbody id="stockTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 6. AI BUSINESS CONSULTANT -->
-      <section id="sec-ai-consultant" class="section">
-        <div class="chat-layout">
-          <div class="chat-box">
-            <div class="chat-header">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <div class="brand-logo" style="width:36px;height:36px;border-radius:10px;"><i data-lucide="bot"></i></div>
-                <div>
-                  <div style="font-weight:800;font-size:0.95rem;color:var(--sage-900);">GrowBiz AI Consultant</div>
-                  <div style="font-size:0.74rem;color:var(--ink-600);">Menganalisis data omzet, HPP, dan stok usaha Anda secara langsung</div>
+        <!-- 6. AI BUSINESS CONSULTANT -->
+        <section id="sec-ai-consultant" class="section">
+          <div class="chat-layout">
+            <div class="chat-box">
+              <div class="chat-header">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="brand-logo" style="width:36px;height:36px;border-radius:10px;"><i data-lucide="bot"></i></div>
+                  <div>
+                    <div style="font-weight:800;font-size:0.95rem;color:var(--sage-900);">GrowBiz AI Business Consultant</div>
+                    <div style="font-size:0.74rem;color:var(--ink-600);">Menganalisis angka omzet, HPP, dan stok bisnis Anda secara real-time</div>
+                  </div>
                 </div>
+                <span class="badge badge-expense" id="aiEngineStatus">Local Data Engine</span>
               </div>
-              <span class="badge badge-expense">Smart Local Engine</span>
+              <div class="chat-messages" id="chatMessages"></div>
+              <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
+                <input type="text" id="chatInput" placeholder="Tanyakan analisis margin, strategi promo, atau kondisi stok..." required />
+                <button type="submit" class="btn btn-lilac"><i data-lucide="send"></i> Kirim</button>
+              </form>
             </div>
 
-            <div class="chat-messages" id="chatMessages"></div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-title" style="margin-bottom:10px;"><i data-lucide="sparkles" style="color:var(--lilac-600)"></i> Topik Konsultasi Cepat</div>
+                <button class="prompt-chip" onclick="askPreset('Evaluasi kesehatan keuangan, HPP, dan margin laba bisnis saya')">
+                  📊 Evaluasi keuangan & margin laba
+                </button>
+                <button class="prompt-chip" onclick="askPreset('Produk apa yang paling laris dan bagaimana strategi promosinya?')">
+                  🏆 Strategi promosi produk terlaris
+                </button>
+                <button class="prompt-chip" onclick="askPreset('Periksa stok tersedia, produk mana yang harus segera restock?')">
+                  📦 Audit stok masuk, keluar & restock
+                </button>
+                <button class="prompt-chip" onclick="askPreset('Buatkan rencana aksi menaikkan omzet bulan depan')">
+                  🚀 Rencana aksi menaikkan omzet
+                </button>
+              </div>
 
-            <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
-              <input type="text" id="chatInput" placeholder="Tanyakan strategi menaikkan omzet, efisiensi HPP, atau stok..." required />
-              <button type="submit" class="btn btn-lilac"><i data-lucide="send"></i> Kirim</button>
+              <div class="card" style="background:var(--cream-50);">
+                <div style="font-size:0.79rem;font-weight:800;color:var(--sage-900);margin-bottom:6px;">Konfigurasi API AI Eksternal (Opsional)</div>
+                <p style="font-size:0.75rem;color:var(--ink-600);line-height:1.45;margin-bottom:10px;">
+                  Secara bawaan fitur ini memakai mesin analisis data lokal (tanpa server). Jika Anda ingin menghubungkan ke <strong>Gemini API</strong>, masukkan API Key di bawah (disimpan hanya di browser Anda):
+                </p>
+                <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... (Opsional)" style="margin-bottom:8px;font-size:0.8rem;" />
+                <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="saveAiApiKey()">Simpan Konfigurasi API</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. PREDIKSI BISNIS -->
+        <section id="sec-prediksi" class="section">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i data-lucide="line-chart" style="color:var(--sage-600)"></i> Proyeksi Perkembangan Usaha (6 Periode ke Depan)</div>
+                <div class="card-sub">Dihitung otomatis dari rata-rata omzet dan margin laba bersih aktual Anda</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <label style="font-size:0.8rem;font-weight:700;">Skenario Pertumbuhan:</label>
+                <select id="growthRateSelect" onchange="renderForecast()" style="width:auto;">
+                  <option value="0.05">Konservatif (+5% / periode)</option>
+                  <option value="0.12" selected>Moderat (+12% / periode)</option>
+                  <option value="0.20">Agresif (+20% / periode)</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-wrap" style="height:310px;"><canvas id="forecastChart"></canvas></div>
+          </div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="kpi-card kpi-sage">
+              <div class="kpi-label">Estimasi Omzet Periode Berikutnya</div>
+              <div class="kpi-value" id="predNextOmzet">Rp 0</div>
+              <div class="kpi-meta">Berdasarkan tren transaksi saat ini</div>
+            </div>
+            <div class="kpi-card kpi-emerald">
+              <div class="kpi-label">Estimasi Laba Bersih Berikutnya</div>
+              <div class="kpi-value" id="predNextProfit">Rp 0</div>
+              <div class="kpi-meta">Mengikuti rasio profitabilitas aktual</div>
+            </div>
+            <div class="kpi-card kpi-lilac">
+              <div class="kpi-label">Akumulasi Omzet 6 Periode</div>
+              <div class="kpi-value" id="predTotal6">Rp 0</div>
+              <div class="kpi-meta">Proyeksi kumulatif jangka menengah</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. ANALISIS SWOT -->
+        <section id="sec-swot" class="section">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i data-lucide="compass" style="color:var(--sage-600)"></i> Matriks Analisis SWOT</div>
+                <div class="card-sub">Identifikasi Strengths, Weaknesses, Opportunities, dan Threats usaha Anda</div>
+              </div>
+              <button class="btn btn-lilac btn-sm" onclick="generateAutoSwot()">
+                <i data-lucide="wand-2"></i> Generate SWOT dari Data Bisnis
+              </button>
+            </div>
+            <form onsubmit="addSwotItem(event)" style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select id="swotType" style="width:220px;">
+                <option value="S">Strengths (Kekuatan)</option>
+                <option value="W">Weaknesses (Kelemahan)</option>
+                <option value="O">Opportunities (Peluang)</option>
+                <option value="T">Threats (Ancaman)</option>
+              </select>
+              <input type="text" id="swotText" placeholder="Tambahkan poin analisis SWOT..." style="flex:1;min-width:220px;" required />
+              <button type="submit" class="btn btn-primary"><i data-lucide="plus"></i> Tambah</button>
             </form>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="swot-grid">
+            <div class="swot-card swot-s">
+              <div class="card-title" style="color:var(--sage-700);"><i data-lucide="shield-check"></i> Strengths (Kekuatan)</div>
+              <ul class="swot-list" id="swotList-S"></ul>
+            </div>
+            <div class="swot-card swot-w">
+              <div class="card-title" style="color:var(--warning);"><i data-lucide="alert-triangle"></i> Weaknesses (Kelemahan)</div>
+              <ul class="swot-list" id="swotList-W"></ul>
+            </div>
+            <div class="swot-card swot-o">
+              <div class="card-title" style="color:var(--lilac-700);"><i data-lucide="sun"></i> Opportunities (Peluang)</div>
+              <ul class="swot-list" id="swotList-O"></ul>
+            </div>
+            <div class="swot-card swot-t">
+              <div class="card-title" style="color:var(--danger);"><i data-lucide="flame"></i> Threats (Ancaman)</div>
+              <ul class="swot-list" id="swotList-T"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. LAPORAN BISNIS -->
+        <section id="sec-laporan" class="section">
+          <div class="grid-equal">
             <div class="card">
-              <div class="card-title" style="margin-bottom:10px;"><i data-lucide="sparkles" style="color:var(--lilac-600)"></i> Pertanyaan Rekomendasi</div>
-              <button class="prompt-chip" onclick="askPreset('Bagaimana kesehatan keuangan dan margin laba bisnis saya saat ini?')">
-                📊 Evaluasi margin laba & keuangan saya
-              </button>
-              <button class="prompt-chip" onclick="askPreset('Produk mana yang paling menguntungkan dan harus dipromosikan?')">
-                🏆 Produk paling menguntungkan untuk promo
-              </button>
-              <button class="prompt-chip" onclick="askPreset('Cek kondisi stok saya, produk apa yang perlu segera restock?')">
-                📦 Audit stok & rekomendasi restock
-              </button>
-              <button class="prompt-chip" onclick="askPreset('Berikan 3 strategi praktis menaikkan omzet bulan depan')">
-                🚀 Strategi menaikkan omzet bulan depan
-              </button>
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="download" style="color:var(--sage-600)"></i> Unduh Laporan Bisnis</div>
+                  <div class="card-sub">Ekspor laporan keuangan, rincian transaksi, dan mutasi stok</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <button class="btn btn-primary" onclick="downloadHTMLReport()" style="justify-content:flex-start;padding:14px 18px;">
+                  <i data-lucide="file-text"></i> Unduh Laporan Lengkap Siap Cetak (.HTML / Print PDF)
+                </button>
+                <button class="btn btn-lilac" onclick="downloadCSVTransactions()" style="justify-content:flex-start;padding:14px 18px;">
+                  <i data-lucide="table"></i> Unduh Rekap Transaksi (.CSV / Excel)
+                </button>
+                <button class="btn btn-outline" onclick="downloadJSONBackup()" style="justify-content:flex-start;padding:14px 18px;">
+                  <i data-lucide="database"></i> Unduh Backup Data Akun (.JSON)
+                </button>
+              </div>
             </div>
 
-            <div class="card" style="background:var(--cream-50);">
-              <div style="font-size:0.78rem;font-weight:700;color:var(--sage-900);margin-bottom:6px;">Catatan Transparansi Sistem</div>
-              <p style="font-size:0.76rem;color:var(--ink-600);line-height:1.5;">
-                Fitur ini berjalan menggunakan mesin analisis berbasis aturan cerdas (client-side) yang membaca angka riil dari dashboard Anda tanpa mengirim data ke server luar. Struktur kode siap dihubungkan ke API LLM (seperti Gemini API) jika kelak di-deploy dengan backend.
-              </p>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="eye" style="color:var(--lilac-600)"></i> Pratinjau Ringkasan Laporan</div>
+                  <div class="card-sub">Data aktual yang akan tercantum di dalam dokumen unduhan</div>
+                </div>
+              </div>
+              <div id="reportPreviewBox" style="background:var(--cream-50);border:1px solid var(--cream-200);border-radius:14px;padding:18px;font-size:0.84rem;line-height:1.65;"></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 7. PREDIKSI BISNIS -->
-      <section id="sec-prediksi" class="section">
-        <div class="card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div>
-              <div class="card-title"><i data-lucide="line-chart" style="color:var(--sage-600)"></i> Proyeksi Pertumbuhan Usaha (6 Periode Mendatang)</div>
-              <div class="card-sub">Dihitung dari tren historis transaksi Anda + simulasi tingkat pertumbuhan</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <label style="font-size:0.8rem;font-weight:700;">Asumsi Pertumbuhan:</label>
-              <select id="growthRateSelect" onchange="renderForecast()" style="width:auto;">
-                <option value="0.05">Konservatif (+5% / periode)</option>
-                <option value="0.12" selected>Moderat (+12% / periode)</option>
-                <option value="0.20">Agresif (+20% / periode)</option>
-              </select>
-            </div>
-          </div>
-          <div class="chart-wrap" style="height:310px;">
-            <canvas id="forecastChart"></canvas>
-          </div>
-        </div>
-
-        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
-          <div class="kpi-card kpi-sage">
-            <div class="kpi-label">Proyeksi Omzet Periode Berikutnya</div>
-            <div class="kpi-value" id="predNextOmzet">Rp 0</div>
-            <div class="kpi-meta">Estimasi berdasarkan tren & skenario</div>
-          </div>
-          <div class="kpi-card kpi-emerald">
-            <div class="kpi-label">Proyeksi Laba Bersih</div>
-            <div class="kpi-value" id="predNextProfit">Rp 0</div>
-            <div class="kpi-meta">Dengan rasio efisiensi biaya saat ini</div>
-          </div>
-          <div class="kpi-card kpi-lilac">
-            <div class="kpi-label">Akumulasi Omzet 6 Periode</div>
-            <div class="kpi-value" id="predTotal6">Rp 0</div>
-            <div class="kpi-meta">Potensi pendapatan jangka menengah</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 8. ANALISIS SWOT -->
-      <section id="sec-swot" class="section">
-        <div class="card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div>
-              <div class="card-title"><i data-lucide="compass" style="color:var(--sage-600)"></i> Matriks Analisis SWOT UMKM</div>
-              <div class="card-sub">Petakan faktor internal dan eksternal untuk merumuskan strategi bisnis</div>
-            </div>
-            <button class="btn btn-lilac btn-sm" onclick="generateAutoSwot()">
-              <i data-lucide="wand-2"></i> Generate SWOT Otomatis dari Data
-            </button>
-          </div>
-
-          <form onsubmit="addSwotItem(event)" style="display:flex;gap:10px;flex-wrap:wrap;">
-            <select id="swotType" style="width:210px;">
-              <option value="S">Strengths (Kekuatan)</option>
-              <option value="W">Weaknesses (Kelemahan)</option>
-              <option value="O">Opportunities (Peluang)</option>
-              <option value="T">Threats (Ancaman)</option>
-            </select>
-            <input type="text" id="swotText" placeholder="Tulis poin analisis strategis..." style="flex:1;min-width:220px;" required />
-            <button type="submit" class="btn btn-primary"><i data-lucide="plus"></i> Tambah Poin</button>
-          </form>
-        </div>
-
-        <div class="swot-grid">
-          <div class="swot-card swot-s">
-            <div class="card-title" style="color:var(--sage-700);"><i data-lucide="shield-check"></i> Strengths (Kekuatan)</div>
-            <ul class="swot-list" id="swotList-S"></ul>
-          </div>
-          <div class="swot-card swot-w">
-            <div class="card-title" style="color:var(--warning);"><i data-lucide="alert-triangle"></i> Weaknesses (Kelemahan)</div>
-            <ul class="swot-list" id="swotList-W"></ul>
-          </div>
-          <div class="swot-card swot-o">
-            <div class="card-title" style="color:var(--lilac-700);"><i data-lucide="sun"></i> Opportunities (Peluang)</div>
-            <ul class="swot-list" id="swotList-O"></ul>
-          </div>
-          <div class="swot-card swot-t">
-            <div class="card-title" style="color:var(--danger);"><i data-lucide="flame"></i> Threats (Ancaman)</div>
-            <ul class="swot-list" id="swotList-T"></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- 9. LAPORAN BISNIS -->
-      <section id="sec-laporan" class="section">
-        <div class="grid-equal">
-          <div class="card">
+        <!-- 10. PENGATURAN PROFIL PENGGUNA & BISNIS -->
+        <section id="sec-pengaturan" class="section">
+          <div class="card" style="max-width:820px;">
             <div class="card-header">
               <div>
-                <div class="card-title"><i data-lucide="download" style="color:var(--sage-600)"></i> Ekspor & Unduh Laporan Bisnis</div>
-                <div class="card-sub">Pilih format laporan siap pakai untuk arsip pembukuan atau pengajuan modal</div>
+                <div class="card-title"><i data-lucide="user-cog" style="color:var(--sage-600)"></i> Pengaturan Profil Pengguna & Bisnis</div>
+                <div class="card-sub">Perubahan akan langsung memperbarui identitas akun dan kop laporan bisnis</div>
               </div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <button class="btn btn-primary" onclick="downloadHTMLReport()" style="justify-content:flex-start;padding:14px 18px;">
-                <i data-lucide="file-text"></i> Unduh Laporan Ringkasan Eksekutif (.HTML / Siap Cetak PDF)
-              </button>
-              <button class="btn btn-lilac" onclick="downloadCSVTransactions()" style="justify-content:flex-start;padding:14px 18px;">
-                <i data-lucide="table"></i> Unduh Data Transaksi Lengkap (.CSV / Excel)
-              </button>
-              <button class="btn btn-outline" onclick="downloadJSONBackup()" style="justify-content:flex-start;padding:14px 18px;">
-                <i data-lucide="database"></i> Unduh Cadangan Data Sistem (.JSON)
-              </button>
-            </div>
+            <form onsubmit="saveProfile(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Nama Pengguna</label>
+                  <input type="text" id="profOwner" required />
+                </div>
+                <div class="form-group">
+                  <label>Email Akun</label>
+                  <input type="email" id="profEmail" required />
+                </div>
+                <div class="form-group">
+                  <label>Nama Bisnis / UMKM</label>
+                  <input type="text" id="profName" required />
+                </div>
+                <div class="form-group">
+                  <label>Bidang Usaha</label>
+                  <select id="profSector">
+                    <option value="Kuliner & F&B">Kuliner & F&B</option>
+                    <option value="Fashion & Kriya">Fashion & Kriya</option>
+                    <option value="Perdagangan / Retail">Perdagangan / Retail</option>
+                    <option value="Jasa & Kreatif">Jasa & Kreatif</option>
+                    <option value="Agribisnis">Agribisnis</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Kota / Domisili</label>
+                  <input type="text" id="profCity" required />
+                </div>
+                <div class="form-group">
+                  <label>Target Omzet Bulanan (Rp)</label>
+                  <input type="number" id="profTarget" min="0" required />
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:14px;">
+                <label>Deskripsi Usaha</label>
+                <textarea id="profDesc" rows="3"></textarea>
+              </div>
+              <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary"><i data-lucide="check-circle"></i> Simpan Pengaturan</button>
+              </div>
+            </form>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title"><i data-lucide="eye" style="color:var(--lilac-600)"></i> Pratinjau Laporan Saat Ini</div>
-                <div class="card-sub">Otomatis merangkum seluruh data aktif</div>
-              </div>
-            </div>
-            <div id="reportPreviewBox" style="background:var(--cream-50);border:1px solid var(--cream-200);border-radius:14px;padding:18px;font-size:0.84rem;line-height:1.6;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 10. PENGATURAN PROFIL BISNIS -->
-      <section id="sec-pengaturan" class="section">
-        <div class="card" style="max-width:760px;">
-          <div class="card-header">
-            <div>
-              <div class="card-title"><i data-lucide="store" style="color:var(--sage-600)"></i> Profil & Identitas UMKM</div>
-              <div class="card-sub">Informasi ini ditampilkan di header aplikasi dan kop laporan bisnis yang diunduh</div>
-            </div>
-          </div>
-          <form onsubmit="saveProfile(event)">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Nama Usaha / Brand</label>
-                <input type="text" id="profName" required />
-              </div>
-              <div class="form-group">
-                <label>Nama Pemilik</label>
-                <input type="text" id="profOwner" required />
-              </div>
-              <div class="form-group">
-                <label>Sektor / Bidang Usaha</label>
-                <select id="profSector">
-                  <option value="Kuliner & F&B">Kuliner & F&B</option>
-                  <option value="Fashion & Kriya">Fashion & Kriya</option>
-                  <option value="Perdagangan / Retail">Perdagangan / Retail</option>
-                  <option value="Jasa & Kreatif">Jasa & Kreatif</option>
-                  <option value="Agribisnis">Agribisnis</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Kota / Domisili</label>
-                <input type="text" id="profCity" required />
-              </div>
-              <div class="form-group">
-                <label>Target Omzet Bulanan (Rp)</label>
-                <input type="number" id="profTarget" min="0" required />
-              </div>
-              <div class="form-group">
-                <label>Nomor Kontak / WhatsApp</label>
-                <input type="text" id="profPhone" />
-              </div>
-            </div>
-            <div class="form-group" style="margin-top:14px;">
-              <label>Deskripsi Singkat Usaha</label>
-              <textarea id="profDesc" rows="3"></textarea>
-            </div>
-            <div style="margin-top:18px;display:flex;gap:10px;justify-content:flex-end;">
-              <button type="submit" class="btn btn-primary"><i data-lucide="check-circle"></i> Simpan Profil Bisnis</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- Edit Transaction Modal -->
+  <!-- MODAL LUPA PASSWORD -->
+  <div class="modal-backdrop" id="forgotModal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title"><i data-lucide="key-round" style="color:var(--lilac-600)"></i> Reset Password Akun</div>
+        <button class="btn btn-outline btn-sm" onclick="closeForgotModal()">Tutup</button>
+      </div>
+      <form onsubmit="handleForgotPassword(event)">
+        <p style="font-size:0.83rem;color:var(--ink-600);margin-bottom:14px;line-height:1.5;">
+          Masukkan email yang terdaftar pada aplikasi ini untuk memperbarui password Anda secara langsung.
+        </p>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>Email Terdaftar</label>
+          <input type="email" id="forgotEmail" required />
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>Password Baru (Min. 6 karakter)</label>
+          <input type="password" id="forgotNewPass" minlength="6" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeForgotModal()">Batal</button>
+          <button type="submit" class="btn btn-lilac">Simpan Password Baru</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT TRANSAKSI -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal">
       <div class="card-header">
@@ -1129,60 +1401,52 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"><i data-lucide="check-circle-2"></i><span id="toastMsg">Tersimpan</span></div>
+  <div class="toast" id="toast"><i data-lucide="check-circle-2"></i><span id="toastMsg">Berhasil</span></div>
 
   <script>
-    const STORAGE_KEY = 'growbiz_umkm_state_v1';
+    const USERS_KEY = 'growbiz_users_db_v2';
+    const SESSION_KEY = 'growbiz_active_session_v2';
+    const DATA_PREFIX = 'growbiz_workspace_v2_';
 
     const SECTION_META = {
-      'dashboard': ['Dashboard Utama', 'Pantau performa omzet, pengeluaran, dan laba bersih secara real-time'],
-      'data-bisnis': ['Data Bisnis', 'Catat, edit, dan kelola seluruh transaksi penjualan serta pengeluaran'],
-      'stok': ['Manajemen Stok', 'Kontrol katalog produk, harga modal, dan peringatan stok menipis'],
-      'keuangan': ['Analisis Keuangan', 'Evaluasi omzet, HPP, laba kotor, laba bersih, dan simulasi BEP'],
-      'penjualan': ['Analisis Penjualan', 'Identifikasi produk terlaris dan kontribusi pendapatan'],
-      'prediksi': ['Prediksi Bisnis', 'Proyeksi pertumbuhan omzet dan laba berdasarkan tren historis'],
-      'swot': ['Analisis SWOT', 'Petakan kekuatan, kelemahan, peluang, dan ancaman usaha'],
-      'ai-consultant': ['AI Business Consultant', 'Konsultasi strategi pengembangan usaha berbasis data riil Anda'],
-      'laporan': ['Laporan Bisnis', 'Unduh laporan keuangan dan data transaksi untuk arsip UMKM'],
-      'pengaturan': ['Pengaturan Profil', 'Sesuaikan identitas usaha untuk tampilan dan kop laporan']
+      'dashboard': ['Dashboard', 'Ringkasan omzet, pengeluaran, laba bersih, dan grafik perkembangan usaha'],
+      'data-bisnis': ['Data Bisnis', 'Tambah, edit, dan kelola seluruh transaksi penjualan serta pengeluaran'],
+      'stok': ['Manajemen Stok', 'Atur stok masuk, stok keluar, dan stok tersedia secara real-time'],
+      'keuangan': ['Analisis Keuangan', 'Perhitungan otomatis omzet, HPP, laba kotor, laba bersih & simulasi BEP'],
+      'penjualan': ['Analisis Penjualan', 'Pantau produk terlaris, nilai rata-rata transaksi, dan kontribusi penjualan'],
+      'prediksi': ['Prediksi Bisnis', 'Proyeksi perkembangan usaha berdasarkan data historis Anda'],
+      'swot': ['Analisis SWOT', 'Petakan kekuatan, kelemahan, peluang, dan ancaman bisnis'],
+      'ai-consultant': ['AI Business Consultant', 'Konsultasi strategi pengembangan bisnis berbasis data riil Anda'],
+      'laporan': ['Laporan Bisnis', 'Unduh laporan eksekutif, CSV transaksi, dan cadangan data'],
+      'pengaturan': ['Pengaturan', 'Kelola profil pengguna dan profil bisnis UMKM Anda']
     };
 
-    let state = {
-      isDemo: true,
-      profile: {
-        name: 'Kopi Senja & Bakery',
-        owner: 'Nadia Putri',
-        sector: 'Kuliner & F&B',
-        city: 'Yogyakarta',
-        target: 25000000,
-        phone: '0812-3456-7890',
-        desc: 'Kedai kopi lokal dan roti artisan yang melayani pembelian dine-in, takeaway, serta paket hampers UMKM.'
-      },
-      products: [],
-      transactions: [],
-      swot: { S: [], W: [], O: [], T: [] }
-    };
-
+    let currentSession = null; // { mode: 'demo' | 'user', email: string }
+    let state = null;
     let charts = { trend: null, pie: null, products: null, forecast: null };
 
-    function getDefaultDemoState() {
+    function getDemoWorkspace() {
       return {
-        isDemo: true,
         profile: {
+          owner: 'Nadia Putri (Demo)',
+          email: 'demo@growbiz.id',
           name: 'Kopi Senja & Bakery',
-          owner: 'Nadia Putri',
           sector: 'Kuliner & F&B',
           city: 'Yogyakarta',
-          target: 25000000,
-          phone: '0812-3456-7890',
-          desc: 'Kedai kopi lokal dan roti artisan yang melayani pembelian dine-in, takeaway, serta paket hampers UMKM.'
+          target: 15000000,
+          desc: 'Kedai kopi lokal dan roti artisan dengan penjualan dine-in, takeaway, serta paket hampers UMKM.'
         },
         products: [
-          { id: 'p1', name: 'Kopi Susu Gula Aren', category: 'Minuman', cost: 8500, price: 20000, stock: 68, minStock: 15 },
-          { id: 'p2', name: 'Butter Croissant', category: 'Bakery', cost: 9000, price: 22000, stock: 12, minStock: 15 },
-          { id: 'p3', name: 'Matcha Oat Latte', category: 'Minuman', cost: 11000, price: 25000, stock: 42, minStock: 10 },
-          { id: 'p4', name: 'Cinnamon Roll Box', category: 'Bakery', cost: 16000, price: 38000, stock: 24, minStock: 8 },
-          { id: 'p5', name: 'Cold Brew Botol 250ml', category: 'Minuman', cost: 9500, price: 24000, stock: 7, minStock: 10 }
+          { id: 'p1', name: 'Kopi Susu Gula Aren', category: 'Minuman', cost: 8500, price: 20000, stockIn: 175, stockOut: 107, stock: 68, minStock: 15 },
+          { id: 'p2', name: 'Butter Croissant', category: 'Bakery', cost: 9000, price: 22000, stockIn: 82, stockOut: 70, stock: 12, minStock: 15 },
+          { id: 'p3', name: 'Matcha Oat Latte', category: 'Minuman', cost: 11000, price: 25000, stockIn: 80, stockOut: 38, stock: 42, minStock: 10 },
+          { id: 'p4', name: 'Cinnamon Roll Box', category: 'Bakery', cost: 16000, price: 38000, stockIn: 50, stockOut: 26, stock: 24, minStock: 8 },
+          { id: 'p5', name: 'Cold Brew Botol 250ml', category: 'Minuman', cost: 9500, price: 24000, stockIn: 42, stockOut: 35, stock: 7, minStock: 10 }
+        ],
+        stockLogs: [
+          { id: 'sl1', date: '2026-12-01', productName: 'Kopi Susu Gula Aren', type: 'in', qty: 100, note: 'Produksi batch mingguan' },
+          { id: 'sl2', date: '2026-12-05', productName: 'Kopi Susu Gula Aren', type: 'out', qty: 62, note: 'Penjualan transaksi #t7' },
+          { id: 'sl3', date: '2026-12-08', productName: 'Butter Croissant', type: 'out', qty: 40, note: 'Penjualan transaksi #t10' }
         ],
         transactions: [
           { id: 't1', date: '2026-11-28', type: 'sale', productId: 'p1', title: 'Kopi Susu Gula Aren', category: 'Penjualan Produk', qty: 45, amount: 900000, hppTotal: 382500 },
@@ -1193,52 +1457,183 @@
           { id: 't6', date: '2026-12-03', type: 'expense', productId: '', title: 'Listrik, Air & WiFi Kedai', category: 'Operasional & Listrik', qty: 1, amount: 450000, hppTotal: 0 },
           { id: 't7', date: '2026-12-05', type: 'sale', productId: 'p1', title: 'Kopi Susu Gula Aren', category: 'Penjualan Produk', qty: 62, amount: 1240000, hppTotal: 527000 },
           { id: 't8', date: '2026-12-06', type: 'sale', productId: 'p5', title: 'Cold Brew Botol 250ml', category: 'Penjualan Produk', qty: 35, amount: 840000, hppTotal: 332500 },
-          { id: 't9', date: '2026-12-07', type: 'expense', productId: '', title: 'Iklan Instagram & Kemasan Cup', category: 'Pemasaran', qty: 1, amount: 310000, hppTotal: 0 },
+          { id: 't9', date: '2026-12-07', type: 'expense', productId: '', title: 'Kemasan Cup & Promosi Instagram', category: 'Pemasaran', qty: 1, amount: 310000, hppTotal: 0 },
           { id: 't10', date: '2026-12-08', type: 'sale', productId: 'p2', title: 'Butter Croissant', category: 'Penjualan Produk', qty: 40, amount: 880000, hppTotal: 360000 }
         ],
         swot: {
           S: [
-            { id: 's1', text: 'Margin kotor produk minuman di atas 55% dengan resep terstandar' },
-            { id: 's2', text: 'Varian Kopi Susu Gula Aren memiliki repeat order pelanggan tinggi' }
+            { id: 's1', text: 'Margin kotor produk minuman >55% dengan standar resep konsisten' },
+            { id: 's2', text: 'Kopi Susu Gula Aren menjadi produk unggulan dengan repeat order tinggi' }
           ],
           W: [
-            { id: 'w1', text: 'Stok produk bakery sering menipis di akhir pekan' },
-            { id: 'w2', text: 'Pencatatan pesanan pre-order belum terintegrasi penuh' }
+            { id: 'w1', text: 'Stok Butter Croissant & Cold Brew sering menipis saat akhir pekan' }
           ],
           O: [
-            { id: 'o1', text: 'Permintaan paket hampers akhir tahun dan meeting kantor meningkat' },
-            { id: 'o2', text: 'Kolaborasi bundling minuman & pastry untuk menaikkan nilai transaksi' }
+            { id: 'o1', text: 'Peluang paket bundling kopi + croissant untuk menaikkan rata-rata nilai order' }
           ],
           T: [
-            { id: 't1', text: 'Kenaikan harga bahan baku susu dan mentega impor' },
-            { id: 't2', text: 'Persaingan kedai kopi grab-and-go di sekitar lokasi usaha' }
+            { id: 't1', text: 'Fluktuasi harga bahan baku susu segar dan mentega' }
           ]
-        }
+        },
+        aiApiKey: ''
       };
     }
 
-    function initApp() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          state = JSON.parse(saved);
-        } catch (e) {
-          state = getDefaultDemoState();
-        }
-      } else {
-        state = getDefaultDemoState();
-        saveState();
-      }
-      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
-      initChatWelcome();
-      renderAll();
+    function getNewUserWorkspace(ownerName, bizName, email) {
+      return {
+        profile: {
+          owner: ownerName,
+          email: email,
+          name: bizName,
+          sector: 'Kuliner & F&B',
+          city: 'Indonesia',
+          target: 10000000,
+          desc: 'Profil usaha UMKM yang dikelola melalui platform GrowBiz.'
+        },
+        products: [],
+        stockLogs: [],
+        transactions: [],
+        swot: { S: [], W: [], O: [], T: [] },
+        aiApiKey: ''
+      };
+    }
+
+    // ==================== AUTH & VIEW ROUTING ====================
+    function switchPublicView(viewName) {
+      document.getElementById('app-shell').classList.remove('active');
+      document.querySelectorAll('.public-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
       lucide.createIcons();
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function getUsersDB() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+      catch { return []; }
     }
 
+    function saveUsersDB(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const ownerName = document.getElementById('regUserName').value.trim();
+      const bizName = document.getElementById('regBizName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('regPassword').value;
+      const confirmPass = document.getElementById('regConfirmPassword').value;
+
+      if (pass !== confirmPass) {
+        showToast('Konfirmasi password tidak cocok!');
+        return;
+      }
+
+      const users = getUsersDB();
+      if (users.some(u => u.email === email)) {
+        showToast('Email sudah terdaftar. Silakan login.');
+        return;
+      }
+
+      users.push({ ownerName, bizName, email, password: pass });
+      saveUsersDB(users);
+
+      const initialWorkspace = getNewUserWorkspace(ownerName, bizName, email);
+      localStorage.setItem(DATA_PREFIX + email, JSON.stringify(initialWorkspace));
+
+      startAuthenticatedSession({ mode: 'user', email });
+      showToast('Registrasi berhasil! Selamat datang di GrowBiz.');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value;
+
+      const users = getUsersDB();
+      const found = users.find(u => u.email === email && u.password === pass);
+      if (!found) {
+        showToast('Email atau password salah! Atau gunakan Mode Demo.');
+        return;
+      }
+
+      startAuthenticatedSession({ mode: 'user', email });
+      showToast(`Selamat datang kembali, ${found.ownerName}!`);
+    }
+
+    function enterDemoMode() {
+      startAuthenticatedSession({ mode: 'demo', email: 'demo@growbiz.id' });
+      showToast('Mode Demo aktif dengan data simulasi UMKM');
+    }
+
+    function startAuthenticatedSession(session) {
+      currentSession = session;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+      const storageKey = DATA_PREFIX + session.email;
+      const savedData = localStorage.getItem(storageKey);
+      if (savedData) {
+        try { state = JSON.parse(savedData); }
+        catch { state = session.mode === 'demo' ? getDemoWorkspace() : getNewUserWorkspace('Pengguna', 'Bisnis Saya', session.email); }
+      } else {
+        state = session.mode === 'demo' ? getDemoWorkspace() : getNewUserWorkspace('Pengguna', 'Bisnis Saya', session.email);
+        saveWorkspace();
+      }
+
+      document.querySelectorAll('.public-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('app-shell').classList.add('active');
+      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+      initChatWelcome();
+      navigate('dashboard');
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SESSION_KEY);
+      currentSession = null;
+      state = null;
+      switchPublicView('landing');
+      showToast('Anda telah keluar dari akun');
+    }
+
+    function saveWorkspace() {
+      if (!currentSession || !state) return;
+      localStorage.setItem(DATA_PREFIX + currentSession.email, JSON.stringify(state));
+    }
+
+    function resetCurrentWorkspace() {
+      if (!currentSession) return;
+      if (currentSession.mode === 'demo') {
+        state = getDemoWorkspace();
+        showToast('Data simulasi Mode Demo berhasil di-reset');
+      } else {
+        state = getNewUserWorkspace(state.profile.owner, state.profile.name, state.profile.email);
+        showToast('Data workspace berhasil dikosongkan');
+      }
+      saveWorkspace();
+      renderAll();
+    }
+
+    // Lupa Password
+    function openForgotModal() { document.getElementById('forgotModal').classList.add('open'); }
+    function closeForgotModal() { document.getElementById('forgotModal').classList.remove('open'); }
+    function handleForgotPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+      const newPass = document.getElementById('forgotNewPass').value;
+      const users = getUsersDB();
+      const idx = users.findIndex(u => u.email === email);
+      if (idx === -1) {
+        showToast('Email tidak ditemukan dalam daftar akun terdaftar.');
+        return;
+      }
+      users[idx].password = newPass;
+      saveUsersDB(users);
+      closeForgotModal();
+      e.target.reset();
+      showToast('Password berhasil diperbarui! Silakan login.');
+    }
+
+    // ==================== NAVIGATION & HELPERS ====================
     function formatRp(num) {
       return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
     }
@@ -1247,7 +1642,7 @@
       const toast = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2800);
+      setTimeout(() => toast.classList.remove('show'), 2900);
     }
 
     function navigate(sectionId) {
@@ -1270,27 +1665,7 @@
       document.getElementById('sidebarOverlay').classList.toggle('open', open);
     }
 
-    function loadDemoData() {
-      state = getDefaultDemoState();
-      saveState();
-      renderAll();
-      showToast('Data demo UMKM berhasil dimuat ulang');
-    }
-
-    function startBlankMode() {
-      state = {
-        isDemo: false,
-        profile: { ...state.profile, name: 'Usaha UMKM Saya' },
-        products: [],
-        transactions: [],
-        swot: { S: [], W: [], O: [], T: [] }
-      };
-      saveState();
-      renderAll();
-      showToast('Mode data kosong aktif. Silakan mulai input data bisnis Anda!');
-    }
-
-    // Core Metrics Calculation
+    // ==================== CENTRAL REACTIVE CALCULATION ====================
     function computeMetrics() {
       const sales = state.transactions.filter(t => t.type === 'sale');
       const expenses = state.transactions.filter(t => t.type === 'expense');
@@ -1299,30 +1674,31 @@
       const hpp = sales.reduce((acc, t) => {
         if (t.hppTotal !== undefined) return acc + Number(t.hppTotal);
         const prod = state.products.find(p => p.id === t.productId);
-        return acc + (prod ? prod.cost * (t.qty || 1) : Number(t.amount) * 0.45);
+        return acc + (prod ? prod.cost * (t.qty || 1) : Math.round(Number(t.amount) * 0.45));
       }, 0);
+
       const opExpense = expenses.reduce((acc, t) => acc + Number(t.amount || 0), 0);
       const totalOut = hpp + opExpense;
       const grossProfit = omzet - hpp;
       const netProfit = omzet - totalOut;
-      const netMargin = omzet > 0 ? (netProfit / omzet) * 100 : 0;
       const grossMargin = omzet > 0 ? (grossProfit / omzet) * 100 : 0;
+      const netMargin = omzet > 0 ? (netProfit / omzet) * 100 : 0;
       const stockValue = state.products.reduce((acc, p) => acc + (p.cost * p.stock), 0);
       const lowStockProducts = state.products.filter(p => p.stock <= p.minStock);
 
-      return { sales, expenses, omzet, hpp, opExpense, totalOut, grossProfit, netProfit, netMargin, grossMargin, stockValue, lowStockProducts };
+      return { sales, expenses, omzet, hpp, opExpense, totalOut, grossProfit, netProfit, grossMargin, netMargin, stockValue, lowStockProducts };
     }
 
     function renderAll() {
+      if (!state) return;
       const m = computeMetrics();
 
-      // Sidebar & Header
       document.getElementById('topBizName').textContent = state.profile.name;
-      document.getElementById('modeBadge').textContent = state.isDemo ? 'MODE DEMO' : 'DATA MANDIRI';
-      document.getElementById('modeDesc').textContent = state.isDemo
-        ? 'Menggunakan data contoh UMKM Kopi & Roti untuk simulasi langsung.'
-        : 'Menampilkan data bisnis riil yang tersimpan di browser Anda.';
-      document.getElementById('txCountSide').textContent = `${state.transactions.length} transaksi`;
+      document.getElementById('modeBadge').textContent = currentSession.mode === 'demo' ? 'MODE DEMO' : 'AKUN AKTIF';
+      document.getElementById('sideUserName').textContent = state.profile.owner;
+      document.getElementById('modeDesc').textContent = currentSession.mode === 'demo'
+        ? 'Simulasi aktif. Anda bisa mencoba semua fitur atau mendaftar akun pribadi.'
+        : `Tersimpan untuk ${state.profile.email}`;
       document.getElementById('lowStockBadge').textContent = m.lowStockProducts.length;
 
       // Dashboard KPIs
@@ -1331,16 +1707,16 @@
       document.getElementById('kpiExpense').textContent = formatRp(m.totalOut);
       document.getElementById('kpiExpenseMeta').textContent = `HPP ${formatRp(m.hpp)} + Ops ${formatRp(m.opExpense)}`;
       document.getElementById('kpiProfit').textContent = formatRp(m.netProfit);
-      document.getElementById('kpiMarginMeta').textContent = `Margin bersih: ${m.netMargin.toFixed(1)}%`;
+      document.getElementById('kpiMarginMeta').textContent = `Net Margin: ${m.netMargin.toFixed(1)}%`;
       document.getElementById('kpiStockVal').textContent = formatRp(m.stockValue);
       document.getElementById('kpiStockMeta').textContent = `${state.products.length} produk (${m.lowStockProducts.length} perlu restock)`;
 
-      renderDashboardTablesAndInsights(m);
-      renderProductDropdown();
+      renderDashboardSubsections(m);
+      renderProductDropdowns();
       renderTxTable();
       renderFinanceAnalysis(m);
       renderSalesAnalysis(m);
-      renderStockTable();
+      renderStockSection();
       renderForecast();
       renderSwot();
       renderReportPreview(m);
@@ -1349,46 +1725,41 @@
       lucide.createIcons();
     }
 
-    function renderDashboardTablesAndInsights(m) {
+    function renderDashboardSubsections(m) {
       const recentBody = document.getElementById('recentTxBody');
       const sorted = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-      if (!sorted.length) {
-        recentBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--ink-400);padding:20px;">Belum ada transaksi. Tambahkan di menu Data Bisnis.</td></tr>';
-      } else {
-        recentBody.innerHTML = sorted.map(t => `
-          <tr>
-            <td>${t.date}</td>
-            <td><strong>${t.title}</strong></td>
-            <td><span class="badge ${t.type === 'sale' ? 'badge-sale' : 'badge-expense'}">${t.type === 'sale' ? 'Penjualan' : 'Pengeluaran'}</span></td>
-            <td style="font-weight:700;color:${t.type === 'sale' ? 'var(--success)' : 'var(--danger)'}">${t.type === 'sale' ? '+' : '-'}${formatRp(t.amount)}</td>
-          </tr>
-        `).join('');
-      }
+      recentBody.innerHTML = sorted.length
+        ? sorted.map(t => `
+            <tr>
+              <td>${t.date}</td>
+              <td><strong>${t.title}</strong></td>
+              <td><span class="badge ${t.type === 'sale' ? 'badge-sale' : 'badge-expense'}">${t.type === 'sale' ? 'Penjualan' : 'Pengeluaran'}</span></td>
+              <td style="font-weight:700;color:${t.type === 'sale' ? 'var(--success)' : 'var(--danger)'}">${t.type === 'sale' ? '+' : '-'}${formatRp(t.amount)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" style="text-align:center;color:var(--ink-400);padding:20px;">Belum ada data transaksi. Tambahkan melalui menu Data Bisnis.</td></tr>';
 
       const insights = [];
       if (m.omzet === 0) {
-        insights.push('Mulai catat penjualan pertama Anda di menu <strong>Data Bisnis</strong> untuk melihat analisis otomatis.');
+        insights.push('Belum ada transaksi penjualan. Catat penjualan pertama Anda di menu <strong>Data Bisnis</strong>.');
       } else {
         const targetPct = state.profile.target > 0 ? Math.min(100, (m.omzet / state.profile.target) * 100).toFixed(1) : 0;
-        insights.push(`Pencapaian omzet saat ini <strong>${targetPct}%</strong> dari target bulanan (${formatRp(state.profile.target)}).`);
+        insights.push(`Omzet saat ini mencapai <strong>${targetPct}%</strong> dari target bulanan (${formatRp(state.profile.target)}).`);
         insights.push(m.netMargin >= 20
-          ? `Margin laba bersih sangat sehat di angka <strong>${m.netMargin.toFixed(1)}%</strong>. Pertahankan efisiensi HPP.`
-          : `Margin laba bersih berada di <strong>${m.netMargin.toFixed(1)}%</strong>. Evaluasi biaya operasional atau naikkan bundling produk.`);
+          ? `Profitabilitas sehat: Laba bersih sebesar <strong>${formatRp(m.netProfit)}</strong> (margin <strong>${m.netMargin.toFixed(1)}%</strong>).`
+          : `Margin laba bersih berada di <strong>${m.netMargin.toFixed(1)}%</strong>. Pertimbangkan efisiensi biaya operasional atau paket bundling.`);
       }
       if (m.lowStockProducts.length > 0) {
-        insights.push(`Perhatian: <strong>${m.lowStockProducts.map(p => p.name).join(', ')}</strong> berada di batas stok minimum.`);
+        insights.push(`Peringatan Stok: <strong>${m.lowStockProducts.map(p => p.name).join(', ')}</strong> mendekati/di bawah batas minimum.`);
       }
 
       document.getElementById('quickInsightsBox').innerHTML = insights.map(txt => `
-        <div style="padding:12px 14px;border-radius:12px;background:var(--cream-50);border:1px solid var(--cream-200);font-size:0.83rem;line-height:1.5;">
-          ${txt}
-        </div>
+        <div style="padding:12px 14px;border-radius:12px;background:var(--cream-50);border:1px solid var(--cream-200);font-size:0.83rem;line-height:1.5;">${txt}</div>
       `).join('');
     }
 
-    // Charts
+    // ==================== CHARTS ====================
     function renderCharts(m) {
-      // Group by Date
       const dateMap = {};
       [...state.transactions].sort((a, b) => a.date.localeCompare(b.date)).forEach(t => {
         if (!dateMap[t.date]) dateMap[t.date] = { sale: 0, expense: 0 };
@@ -1413,40 +1784,12 @@
           data: {
             labels: labels.length ? labels : ['Belum ada data'],
             datasets: [
-              {
-                label: 'Omzet',
-                data: saleSeries.length ? saleSeries : [0],
-                borderColor: '#5c7f68',
-                backgroundColor: 'rgba(92, 127, 104, 0.14)',
-                fill: true,
-                tension: 0.35,
-                borderWidth: 2.5
-              },
-              {
-                label: 'Pengeluaran & HPP',
-                data: expSeries.length ? expSeries : [0],
-                borderColor: '#8568ab',
-                backgroundColor: 'rgba(133, 104, 171, 0.08)',
-                fill: true,
-                tension: 0.35,
-                borderWidth: 2
-              },
-              {
-                label: 'Laba Bersih',
-                data: profitSeries.length ? profitSeries : [0],
-                borderColor: '#d98a2b',
-                borderDash: [5, 5],
-                tension: 0.35,
-                borderWidth: 2
-              }
+              { label: 'Omzet', data: saleSeries.length ? saleSeries : [0], borderColor: '#5c7f68', backgroundColor: 'rgba(92,127,104,0.14)', fill: true, tension: 0.35, borderWidth: 2.5 },
+              { label: 'HPP & Pengeluaran', data: expSeries.length ? expSeries : [0], borderColor: '#8568ab', backgroundColor: 'rgba(133,104,171,0.08)', fill: true, tension: 0.35, borderWidth: 2 },
+              { label: 'Laba Bersih', data: profitSeries.length ? profitSeries : [0], borderColor: '#d48322', borderDash: [5, 5], tension: 0.35, borderWidth: 2 }
             ]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
-            scales: { y: { beginAtZero: true } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
         });
       }
 
@@ -1459,28 +1802,31 @@
             labels: ['HPP Produk', 'Biaya Operasional', 'Laba Bersih'],
             datasets: [{
               data: [m.hpp, m.opExpense, Math.max(0, m.netProfit)],
-              backgroundColor: ['#dfd3ee', '#9f84c4', '#5c7f68'],
-              borderWidth: 2,
-              borderColor: '#ffffff'
+              backgroundColor: ['#e7dff2', '#8568ab', '#5c7f68'],
+              borderWidth: 2, borderColor: '#ffffff'
             }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '64%',
-            plugins: { legend: { position: 'bottom' } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom' } } }
         });
       }
     }
 
-    // Data Bisnis CRUD
-    function renderProductDropdown() {
-      const sel = document.getElementById('txProductId');
-      const current = sel.value;
-      sel.innerHTML = '<option value="">-- Penjualan Manual / Non-Katalog --</option>' +
+    // ==================== DATA BISNIS (CRUD) ====================
+    function renderProductDropdowns() {
+      const txSel = document.getElementById('txProductId');
+      const curTx = txSel.value;
+      txSel.innerHTML = '<option value="">-- Penjualan Manual / Non-Katalog --</option>' +
         state.products.map(p => `<option value="${p.id}">${p.name} (${formatRp(p.price)} | Stok: ${p.stock})</option>`).join('');
-      sel.value = current;
+      txSel.value = curTx;
+
+      const moveSel = document.getElementById('moveProductId');
+      if (moveSel) {
+        const curMove = moveSel.value;
+        moveSel.innerHTML = state.products.length
+          ? state.products.map(p => `<option value="${p.id}">${p.name} (Tersedia: ${p.stock})</option>`).join('')
+          : '<option value="">-- Tambahkan produk terlebih dahulu --</option>';
+        if (curMove) moveSel.value = curMove;
+      }
     }
 
     function toggleTxFields() {
@@ -1528,6 +1874,15 @@
         if (prod) {
           hppTotal = prod.cost * qty;
           prod.stock = Math.max(0, prod.stock - qty);
+          prod.stockOut = (prod.stockOut || 0) + qty;
+          state.stockLogs.unshift({
+            id: 'sl_' + Date.now(),
+            date,
+            productName: prod.name,
+            type: 'out',
+            qty,
+            note: 'Penjualan produk'
+          });
         } else {
           hppTotal = Math.round(amount * 0.45);
         }
@@ -1538,12 +1893,12 @@
         date, type, productId, title, category, qty, amount, hppTotal
       });
 
-      saveState();
+      saveWorkspace();
       e.target.reset();
       document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
       toggleTxFields();
       renderAll();
-      showToast('Transaksi berhasil disimpan & grafik diperbarui!');
+      showToast('Data transaksi disimpan! Dashboard, stok & analisis diperbarui.');
     }
 
     function renderTxTable() {
@@ -1556,27 +1911,24 @@
         .filter(t => t.title.toLowerCase().includes(search) || t.category.toLowerCase().includes(search))
         .sort((a, b) => b.date.localeCompare(a.date));
 
-      if (!filtered.length) {
-        body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--ink-400);padding:24px;">Tidak ada data transaksi yang sesuai.</td></tr>';
-        return;
-      }
-
-      body.innerHTML = filtered.map(t => `
-        <tr>
-          <td>${t.date}</td>
-          <td><strong>${t.title}</strong></td>
-          <td>${t.category}</td>
-          <td><span class="badge ${t.type === 'sale' ? 'badge-sale' : 'badge-expense'}">${t.type === 'sale' ? 'Penjualan' : 'Pengeluaran'}</span></td>
-          <td>${t.qty || 1}</td>
-          <td style="font-weight:700;color:${t.type === 'sale' ? 'var(--success)' : 'var(--danger)'}">${formatRp(t.amount)}</td>
-          <td>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-outline btn-sm" onclick="openEditModal('${t.id}')">Edit</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteTx('${t.id}')">Hapus</button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
+      body.innerHTML = filtered.length
+        ? filtered.map(t => `
+            <tr>
+              <td>${t.date}</td>
+              <td><strong>${t.title}</strong></td>
+              <td>${t.category}</td>
+              <td><span class="badge ${t.type === 'sale' ? 'badge-sale' : 'badge-expense'}">${t.type === 'sale' ? 'Penjualan' : 'Pengeluaran'}</span></td>
+              <td>${t.qty || 1}</td>
+              <td style="font-weight:700;color:${t.type === 'sale' ? 'var(--success)' : 'var(--danger)'}">${formatRp(t.amount)}</td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="openEditModal('${t.id}')">Edit</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteTx('${t.id}')">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="7" style="text-align:center;color:var(--ink-400);padding:22px;">Tidak ada transaksi yang cocok.</td></tr>';
     }
 
     function openEditModal(id) {
@@ -1592,41 +1944,70 @@
       document.getElementById('editModal').classList.add('open');
     }
 
-    function closeEditModal() {
-      document.getElementById('editModal').classList.remove('open');
-    }
+    function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
 
     function saveEditedTx(e) {
       e.preventDefault();
       const id = document.getElementById('editTxId').value;
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
+
+      const oldQty = Number(tx.qty) || 1;
+      const newQty = Number(document.getElementById('editTxQty').value) || 1;
+      const newType = document.getElementById('editTxType').value;
+
+      // Sesuaikan selisih stok jika transaksi terhubung ke produk katalog
+      if (tx.productId) {
+        const prod = state.products.find(p => p.id === tx.productId);
+        if (prod) {
+          if (tx.type === 'sale' && newType === 'sale') {
+            const diff = newQty - oldQty;
+            prod.stock = Math.max(0, prod.stock - diff);
+            prod.stockOut = Math.max(0, (prod.stockOut || 0) + diff);
+          } else if (tx.type === 'sale' && newType !== 'sale') {
+            prod.stock += oldQty;
+            prod.stockOut = Math.max(0, (prod.stockOut || 0) - oldQty);
+          }
+        }
+      }
+
       tx.date = document.getElementById('editTxDate').value;
-      tx.type = document.getElementById('editTxType').value;
+      tx.type = newType;
       tx.title = document.getElementById('editTxTitle').value;
       tx.category = document.getElementById('editTxCategory').value;
-      tx.qty = Number(document.getElementById('editTxQty').value) || 1;
+      tx.qty = newQty;
       tx.amount = Number(document.getElementById('editTxAmount').value) || 0;
+
       if (tx.type === 'sale') {
         const prod = state.products.find(p => p.id === tx.productId);
         tx.hppTotal = prod ? prod.cost * tx.qty : Math.round(tx.amount * 0.45);
       } else {
         tx.hppTotal = 0;
       }
-      saveState();
+
+      saveWorkspace();
       closeEditModal();
       renderAll();
-      showToast('Perubahan transaksi disimpan');
+      showToast('Transaksi diperbarui & seluruh analisis disinkronkan!');
     }
 
     function deleteTx(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (tx && tx.type === 'sale' && tx.productId) {
+        const prod = state.products.find(p => p.id === tx.productId);
+        if (prod) {
+          const qty = Number(tx.qty) || 1;
+          prod.stock += qty;
+          prod.stockOut = Math.max(0, (prod.stockOut || 0) - qty);
+        }
+      }
       state.transactions = state.transactions.filter(t => t.id !== id);
-      saveState();
+      saveWorkspace();
       renderAll();
-      showToast('Transaksi dihapus');
+      showToast('Transaksi dihapus & laporan diperbarui');
     }
 
-    // Analisis Keuangan
+    // ==================== ANALISIS KEUANGAN ====================
     function renderFinanceAnalysis(m) {
       document.getElementById('finOmzet').textContent = formatRp(m.omzet);
       document.getElementById('finHpp').textContent = formatRp(m.hpp);
@@ -1637,11 +2018,11 @@
       document.getElementById('finNetMargin').textContent = `Net Margin: ${m.netMargin.toFixed(1)}%`;
 
       document.getElementById('incomeStatementBody').innerHTML = `
-        <tr><td><strong>Pendapatan Penjualan (Omzet)</strong></td><td style="text-align:right;font-weight:700;">${formatRp(m.omzet)}</td></tr>
+        <tr><td><strong>Omzet Penjualan Kotor</strong></td><td style="text-align:right;font-weight:700;">${formatRp(m.omzet)}</td></tr>
         <tr><td>Harga Pokok Penjualan (HPP)</td><td style="text-align:right;color:var(--danger);">(${formatRp(m.hpp)})</td></tr>
         <tr style="background:var(--sage-100);"><td><strong>Laba Kotor (Gross Profit)</strong></td><td style="text-align:right;font-weight:800;color:var(--sage-900);">${formatRp(m.grossProfit)}</td></tr>
-        <tr><td>Beban Operasional & Pemasaran</td><td style="text-align:right;color:var(--danger);">(${formatRp(m.opExpense)})</td></tr>
-        <tr style="background:var(--lilac-100);"><td><strong>Laba Bersih Sebelum Pajak</strong></td><td style="text-align:right;font-weight:800;color:var(--lilac-700);">${formatRp(m.netProfit)}</td></tr>
+        <tr><td>Biaya Operasional & Pemasaran</td><td style="text-align:right;color:var(--danger);">(${formatRp(m.opExpense)})</td></tr>
+        <tr style="background:var(--lilac-100);"><td><strong>Laba Bersih (Net Profit)</strong></td><td style="text-align:right;font-weight:800;color:var(--lilac-700);">${formatRp(m.netProfit)}</td></tr>
       `;
       runFinanceSimulator();
     }
@@ -1652,24 +2033,24 @@
       const fixed = Number(document.getElementById('simFixed').value) || 0;
       const targetQty = Number(document.getElementById('simTargetQty').value) || 0;
 
-      const unitMargin = price - hpp;
-      const marginPct = price > 0 ? (unitMargin / price) * 100 : 0;
-      const bepUnit = unitMargin > 0 ? Math.ceil(fixed / unitMargin) : 0;
-      const estProfit = (unitMargin * targetQty) - fixed;
+      const unitProfit = price - hpp;
+      const marginPct = price > 0 ? (unitProfit / price) * 100 : 0;
+      const bepUnit = unitProfit > 0 ? Math.ceil(fixed / unitProfit) : 0;
+      const projectedNet = (unitProfit * targetQty) - fixed;
 
       document.getElementById('simResultBox').innerHTML = `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.83rem;">
-          <div>Profit / Unit: <strong>${formatRp(unitMargin)} (${marginPct.toFixed(1)}%)</strong></div>
+          <div>Laba Kotor / Unit: <strong>${formatRp(unitProfit)} (${marginPct.toFixed(1)}%)</strong></div>
           <div>Titik Impas (BEP): <strong>${bepUnit} unit / bulan</strong></div>
           <div style="grid-column:span 2;padding-top:8px;border-top:1px dashed var(--cream-200);">
-            Estimasi Laba Bersih pada ${targetQty} unit:
-            <strong style="color:${estProfit >= 0 ? 'var(--success)' : 'var(--danger)'};font-size:0.95rem;">${formatRp(estProfit)}</strong>
+            Proyeksi Laba Bersih pada ${targetQty} unit:
+            <strong style="color:${projectedNet >= 0 ? 'var(--success)' : 'var(--danger)'};font-size:0.95rem;">${formatRp(projectedNet)}</strong>
           </div>
         </div>
       `;
     }
 
-    // Analisis Penjualan
+    // ==================== ANALISIS PENJUALAN ====================
     function renderSalesAnalysis(m) {
       const prodStats = {};
       m.sales.forEach(s => {
@@ -1691,15 +2072,10 @@
             labels: ranked.length ? ranked.map(r => r.name) : ['Belum ada penjualan'],
             datasets: [
               { label: 'Omzet (Rp)', data: ranked.length ? ranked.map(r => r.omzet) : [0], backgroundColor: '#5c7f68', borderRadius: 8 },
-              { label: 'Profit Kotor (Rp)', data: ranked.length ? ranked.map(r => r.profit) : [0], backgroundColor: '#9f84c4', borderRadius: 8 }
+              { label: 'Laba Kotor (Rp)', data: ranked.length ? ranked.map(r => r.profit) : [0], backgroundColor: '#9f84c4', borderRadius: 8 }
             ]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
-            scales: { y: { beginAtZero: true } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
         });
       }
 
@@ -1713,109 +2089,153 @@
           <div style="font-size:1.3rem;font-weight:800;color:var(--sage-900);">${formatRp(avgOrder)}</div>
         </div>
         <div style="padding:14px;border-radius:12px;background:var(--lilac-100);">
-          <div style="font-size:0.76rem;color:var(--lilac-700);font-weight:700;">Total Unit Produk Terjual</div>
+          <div style="font-size:0.76rem;color:var(--lilac-700);font-weight:700;">Total Unit Terjual</div>
           <div style="font-size:1.3rem;font-weight:800;color:var(--ink-900);">${totalUnits} unit</div>
         </div>
         <div style="padding:14px;border-radius:12px;background:var(--cream-100);">
-          <div style="font-size:0.76rem;color:var(--warning);font-weight:700;">Produk Juara Omzet</div>
+          <div style="font-size:0.76rem;color:var(--warning);font-weight:700;">Produk Terlaris #1</div>
           <div style="font-size:1.1rem;font-weight:800;color:var(--ink-900);">${topItem}</div>
         </div>
       `;
 
       const rankBody = document.getElementById('productRankBody');
-      if (!ranked.length) {
-        rankBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--ink-400);padding:20px;">Belum ada data penjualan produk.</td></tr>';
-      } else {
-        rankBody.innerHTML = ranked.map((r, idx) => {
-          const share = m.omzet > 0 ? ((r.omzet / m.omzet) * 100).toFixed(1) : 0;
-          return `
-            <tr>
-              <td><strong>#${idx + 1}</strong></td>
-              <td><strong>${r.name}</strong></td>
-              <td>${r.qty} unit</td>
-              <td>${formatRp(r.omzet)}</td>
-              <td style="color:var(--success);font-weight:700;">${formatRp(r.profit)}</td>
-              <td><span class="badge badge-sale">${share}%</span></td>
-            </tr>
-          `;
-        }).join('');
-      }
+      rankBody.innerHTML = ranked.length
+        ? ranked.map((r, idx) => {
+            const share = m.omzet > 0 ? ((r.omzet / m.omzet) * 100).toFixed(1) : 0;
+            return `
+              <tr>
+                <td><strong>#${idx + 1}</strong></td>
+                <td><strong>${r.name}</strong></td>
+                <td>${r.qty} unit</td>
+                <td>${formatRp(r.omzet)}</td>
+                <td style="color:var(--success);font-weight:700;">${formatRp(r.profit)}</td>
+                <td><span class="badge badge-sale">${share}%</span></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="6" style="text-align:center;color:var(--ink-400);padding:20px;">Belum ada data penjualan.</td></tr>';
     }
 
-    // Manajemen Stok
+    // ==================== MANAJEMEN STOK ====================
     function handleProductSubmit(e) {
       e.preventDefault();
+      const stockInit = Number(document.getElementById('prodStock').value) || 0;
+      const name = document.getElementById('prodName').value.trim();
       state.products.push({
         id: 'p_' + Date.now(),
-        name: document.getElementById('prodName').value.trim(),
+        name,
         category: document.getElementById('prodCat').value.trim(),
         cost: Number(document.getElementById('prodCost').value) || 0,
         price: Number(document.getElementById('prodPrice').value) || 0,
-        stock: Number(document.getElementById('prodStock').value) || 0,
+        stockIn: stockInit,
+        stockOut: 0,
+        stock: stockInit,
         minStock: Number(document.getElementById('prodMin').value) || 5
       });
-      saveState();
+      if (stockInit > 0) {
+        state.stockLogs.unshift({
+          id: 'sl_' + Date.now(),
+          date: new Date().toISOString().split('T')[0],
+          productName: name,
+          type: 'in',
+          qty: stockInit,
+          note: 'Stok awal produk baru'
+        });
+      }
+      saveWorkspace();
       e.target.reset();
       renderAll();
-      showToast('Produk baru berhasil ditambahkan ke katalog');
+      showToast('Produk baru ditambahkan ke manajemen stok');
     }
 
-    function adjustStock(id, delta) {
-      const p = state.products.find(item => item.id === id);
-      if (!p) return;
-      p.stock = Math.max(0, p.stock + delta);
-      saveState();
+    function handleStockMovement(e) {
+      e.preventDefault();
+      const pid = document.getElementById('moveProductId').value;
+      const prod = state.products.find(p => p.id === pid);
+      if (!prod) {
+        showToast('Pilih produk terlebih dahulu.');
+        return;
+      }
+      const type = document.getElementById('moveType').value;
+      const qty = Number(document.getElementById('moveQty').value) || 0;
+      const note = document.getElementById('moveNote').value.trim();
+
+      if (type === 'in') {
+        prod.stock += qty;
+        prod.stockIn = (prod.stockIn || 0) + qty;
+      } else {
+        prod.stock = Math.max(0, prod.stock - qty);
+        prod.stockOut = (prod.stockOut || 0) + qty;
+      }
+
+      state.stockLogs.unshift({
+        id: 'sl_' + Date.now(),
+        date: new Date().toISOString().split('T')[0],
+        productName: prod.name,
+        type,
+        qty,
+        note
+      });
+
+      saveWorkspace();
+      e.target.reset();
       renderAll();
+      showToast(`Mutasi ${type === 'in' ? 'Stok Masuk' : 'Stok Keluar'} berhasil dicatat!`);
     }
 
     function deleteProduct(id) {
       state.products = state.products.filter(p => p.id !== id);
-      saveState();
+      saveWorkspace();
       renderAll();
       showToast('Produk dihapus dari katalog');
     }
 
-    function renderStockTable() {
+    function renderStockSection() {
       const body = document.getElementById('stockTableBody');
-      if (!state.products.length) {
-        body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--ink-400);padding:22px;">Belum ada produk di katalog stok.</td></tr>';
-        return;
-      }
-      body.innerHTML = state.products.map(p => {
-        const margin = p.price > 0 ? (((p.price - p.cost) / p.price) * 100).toFixed(0) : 0;
-        let statusBadge = '<span class="badge badge-ok">Aman</span>';
-        if (p.stock === 0) statusBadge = '<span class="badge badge-out">Habis</span>';
-        else if (p.stock <= p.minStock) statusBadge = '<span class="badge badge-low">Menipis</span>';
+      body.innerHTML = state.products.length
+        ? state.products.map(p => {
+            let statusBadge = '<span class="badge badge-ok">Tersedia</span>';
+            if (p.stock === 0) statusBadge = '<span class="badge badge-out">Habis</span>';
+            else if (p.stock <= p.minStock) statusBadge = '<span class="badge badge-low">Menipis</span>';
 
-        return `
-          <tr>
-            <td><strong>${p.name}</strong></td>
-            <td>${p.category}</td>
-            <td>${formatRp(p.cost)}</td>
-            <td>${formatRp(p.price)}</td>
-            <td>${margin}%</td>
-            <td><strong>${p.stock}</strong> <span style="color:var(--ink-400);font-size:0.75rem;">(min ${p.minStock})</span></td>
-            <td>${statusBadge}</td>
-            <td>
-              <div style="display:flex;gap:5px;">
-                <button class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', 5)">+5</button>
-                <button class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', -1)">-1</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Hapus</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
+            return `
+              <tr>
+                <td><strong>${p.name}</strong></td>
+                <td>${p.category}</td>
+                <td>${formatRp(p.cost)}</td>
+                <td>${formatRp(p.price)}</td>
+                <td style="color:var(--success);font-weight:700;">+${p.stockIn || p.stock}</td>
+                <td style="color:var(--lilac-700);font-weight:700;">-${p.stockOut || 0}</td>
+                <td><strong>${p.stock}</strong> <span style="color:var(--ink-400);font-size:0.75rem;">(min ${p.minStock})</span></td>
+                <td>${statusBadge}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Hapus</button></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="9" style="text-align:center;color:var(--ink-400);padding:22px;">Belum ada produk terdaftar.</td></tr>';
+
+      const logBody = document.getElementById('stockLogBody');
+      logBody.innerHTML = (state.stockLogs || []).length
+        ? state.stockLogs.slice(0, 12).map(l => `
+            <tr>
+              <td>${l.date}</td>
+              <td><strong>${l.productName}</strong></td>
+              <td><span class="badge ${l.type === 'in' ? 'badge-sale' : 'badge-expense'}">${l.type === 'in' ? 'Stok Masuk (+)' : 'Stok Keluar (-)'}</span></td>
+              <td><strong>${l.qty}</strong></td>
+              <td>${l.note}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" style="text-align:center;color:var(--ink-400);padding:18px;">Belum ada riwayat mutasi stok.</td></tr>';
     }
 
-    // Prediksi Bisnis
+    // ==================== PREDIKSI BISNIS ====================
     function renderForecast() {
       const m = computeMetrics();
       const rate = Number(document.getElementById('growthRateSelect').value) || 0.12;
       const baseOmzet = m.omzet > 0 ? m.omzet : 5000000;
       const marginRatio = m.omzet > 0 ? (m.netProfit / m.omzet) : 0.32;
 
-      const labels = ['Periode Saat Ini', 'Periode +1', 'Periode +2', 'Periode +3', 'Periode +4', 'Periode +5', 'Periode +6'];
+      const labels = ['Saat Ini', 'Periode +1', 'Periode +2', 'Periode +3', 'Periode +4', 'Periode +5', 'Periode +6'];
       const omzetForecast = [];
       const profitForecast = [];
 
@@ -1837,37 +2257,16 @@
           data: {
             labels,
             datasets: [
-              {
-                label: 'Proyeksi Omzet',
-                data: omzetForecast,
-                borderColor: '#5c7f68',
-                backgroundColor: 'rgba(92, 127, 104, 0.16)',
-                fill: true,
-                tension: 0.35,
-                borderWidth: 2.5
-              },
-              {
-                label: 'Proyeksi Laba Bersih',
-                data: profitForecast,
-                borderColor: '#8568ab',
-                backgroundColor: 'rgba(133, 104, 171, 0.12)',
-                fill: true,
-                tension: 0.35,
-                borderWidth: 2.5
-              }
+              { label: 'Proyeksi Omzet', data: omzetForecast, borderColor: '#5c7f68', backgroundColor: 'rgba(92,127,104,0.16)', fill: true, tension: 0.35, borderWidth: 2.5 },
+              { label: 'Proyeksi Laba Bersih', data: profitForecast, borderColor: '#8568ab', backgroundColor: 'rgba(133,104,171,0.12)', fill: true, tension: 0.35, borderWidth: 2.5 }
             ]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
-            scales: { y: { beginAtZero: true } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
         });
       }
     }
 
-    // Analisis SWOT
+    // ==================== ANALISIS SWOT ====================
     function addSwotItem(e) {
       e.preventDefault();
       const type = document.getElementById('swotType').value;
@@ -1875,14 +2274,14 @@
       if (!text) return;
       state.swot[type].push({ id: 'sw_' + Date.now(), text });
       document.getElementById('swotText').value = '';
-      saveState();
+      saveWorkspace();
       renderSwot();
-      showToast('Poin SWOT berhasil ditambahkan');
+      showToast('Poin SWOT ditambahkan');
     }
 
     function removeSwotItem(type, id) {
       state.swot[type] = state.swot[type].filter(item => item.id !== id);
-      saveState();
+      saveWorkspace();
       renderSwot();
     }
 
@@ -1890,24 +2289,22 @@
       const m = computeMetrics();
       state.swot = {
         S: [
-          { id: 'as1', text: m.grossMargin >= 45 ? `Gross margin kuat sebesar ${m.grossMargin.toFixed(1)}% memberi ruang promosi luas` : `Struktur produk ${state.profile.sector} memiliki permintaan stabil` },
-          { id: 'as2', text: `Total ${state.products.length} varian produk aktif siap melayani segmen pelanggan berbeda` }
+          { id: 'as1', text: m.grossMargin >= 45 ? `Gross margin kuat sebesar ${m.grossMargin.toFixed(1)}% mendukung ekspansi promosi` : `Penawaran produk di bidang ${state.profile.sector} memiliki permintaan stabil` },
+          { id: 'as2', text: `Memiliki ${state.products.length} produk aktif dengan pembukuan terstruktur` }
         ],
         W: [
-          { id: 'aw1', text: m.lowStockProducts.length > 0 ? `Terdapat ${m.lowStockProducts.length} produk dengan stok menipis yang berisiko lost sales` : 'Perlu konsistensi pencatatan transaksi harian agar tren lebih akurat' }
+          { id: 'aw1', text: m.lowStockProducts.length > 0 ? `${m.lowStockProducts.length} produk berada di batas stok minimum dan berisiko kehabisan stok` : 'Perlu peningkatan frekuensi pencatatan transaksi harian' }
         ],
         O: [
-          { id: 'ao1', text: `Ekspansi pasar digital dan paket bundling di wilayah ${state.profile.city}` },
-          { id: 'ao2', text: 'Pemanfaatan data produk terlaris untuk program loyalitas pelanggan' }
+          { id: 'ao1', text: `Pengembangan paket bundling produk terlaris di pasar ${state.profile.city}` }
         ],
         T: [
-          { id: 'at1', text: 'Fluktuasi harga bahan baku yang dapat menekan margin bersih' },
-          { id: 'at2', text: 'Perang harga kompetitor sejenis di platform online' }
+          { id: 'at1', text: 'Kenaikan harga bahan baku dan persaingan kompetitor lokal' }
         ]
       };
-      saveState();
+      saveWorkspace();
       renderSwot();
-      showToast('Analisis SWOT otomatis dibuat berdasarkan data bisnis Anda!');
+      showToast('Analisis SWOT otomatis berhasil dibuat dari data bisnis!');
     }
 
     function renderSwot() {
@@ -1921,19 +2318,32 @@
                 <button class="btn btn-outline btn-sm" onclick="removeSwotItem('${type}', '${item.id}')" style="padding:3px 7px;">×</button>
               </li>
             `).join('')
-          : '<li style="font-size:0.8rem;color:var(--ink-400);padding:8px;">Belum ada poin tercatat.</li>';
+          : '<li style="font-size:0.8rem;color:var(--ink-400);padding:8px;">Belum ada poin SWOT tercatat.</li>';
       });
     }
 
-    // AI Business Consultant
+    // ==================== AI BUSINESS CONSULTANT ====================
     function initChatWelcome() {
       const box = document.getElementById('chatMessages');
+      if (state.aiApiKey) {
+        document.getElementById('geminiApiKeyInput').value = state.aiApiKey;
+        document.getElementById('aiEngineStatus').textContent = 'Gemini API Ready';
+      } else {
+        document.getElementById('aiEngineStatus').textContent = 'Local Data Engine';
+      }
       box.innerHTML = `
         <div class="msg msg-ai">
           Halo <strong>${state.profile.owner}</strong>! Saya asisten konsultan bisnis untuk <strong>${state.profile.name}</strong>.<br>
-          Saya sudah terhubung langsung dengan data omzet, HPP, stok, dan profil usaha Anda. Silakan pilih pertanyaan di samping atau ketik kendala bisnis Anda!
+          Saya membaca langsung data omzet, HPP, transaksi, dan stok Anda. Silakan pilih pertanyaan di samping atau ajukan pertanyaan Anda!
         </div>
       `;
+    }
+
+    function saveAiApiKey() {
+      state.aiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
+      saveWorkspace();
+      document.getElementById('aiEngineStatus').textContent = state.aiApiKey ? 'Gemini API Ready' : 'Local Data Engine';
+      showToast(state.aiApiKey ? 'API Key Gemini disimpan untuk sesi browser ini' : 'Kembali menggunakan Local Data Engine');
     }
 
     function askPreset(q) {
@@ -1941,7 +2351,7 @@
       sendChatMessage(new Event('submit'));
     }
 
-    function sendChatMessage(e) {
+    async function sendChatMessage(e) {
       e.preventDefault();
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
@@ -1950,78 +2360,95 @@
       const box = document.getElementById('chatMessages');
       box.innerHTML += `<div class="msg msg-user">${text}</div>`;
       input.value = '';
-
-      const reply = generateConsultantReply(text);
-      setTimeout(() => {
-        box.innerHTML += `<div class="msg msg-ai">${reply}</div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 280);
       box.scrollTop = box.scrollHeight;
+
+      const m = computeMetrics();
+
+      // Jika pengguna mengisi Gemini API Key sendiri, panggil Gemini API secara nyata
+      if (state.aiApiKey) {
+        const loadingId = 'msg_' + Date.now();
+        box.innerHTML += `<div class="msg msg-ai" id="${loadingId}">Menganalisis data bisnis dengan Gemini AI...</div>`;
+        box.scrollTop = box.scrollHeight;
+        try {
+          const contextPrompt = `Anda adalah konsultan bisnis UMKM untuk "${state.profile.name}" (${state.profile.sector}, ${state.profile.city}). Data aktual: Omzet=${formatRp(m.omzet)}, HPP=${formatRp(m.hpp)}, Biaya Operasional=${formatRp(m.opExpense)}, Laba Bersih=${formatRp(m.netProfit)} (Margin ${m.netMargin.toFixed(1)}%), Produk stok menipis=${m.lowStockProducts.map(p=>p.name).join(', ') || 'tidak ada'}. Jawab singkat, praktis dalam Bahasa Indonesia untuk pertanyaan: ${text}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.aiApiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: contextPrompt }] }] })
+          });
+          const data = await res.json();
+          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          document.getElementById(loadingId).innerHTML = aiText
+            ? aiText.replace(/\n/g, '<br>')
+            : generateLocalConsultantReply(text, m);
+        } catch {
+          document.getElementById(loadingId).innerHTML = generateLocalConsultantReply(text, m);
+        }
+        box.scrollTop = box.scrollHeight;
+        return;
+      }
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="msg msg-ai">${generateLocalConsultantReply(text, m)}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 250);
     }
 
-    function generateConsultantReply(q) {
-      const m = computeMetrics();
+    function generateLocalConsultantReply(q, m) {
       const lower = q.toLowerCase();
-
-      // Find top product
       const prodRev = {};
       m.sales.forEach(s => { prodRev[s.title] = (prodRev[s.title] || 0) + Number(s.amount); });
       const topProd = Object.entries(prodRev).sort((a, b) => b[1] - a[1])[0];
 
       if (lower.includes('keuangan') || lower.includes('margin') || lower.includes('laba') || lower.includes('hpp')) {
         return `
-          <strong>Analisis Kesehatan Keuangan ${state.profile.name}:</strong>
+          <strong>Evaluasi Keuangan ${state.profile.name}:</strong>
           <ul>
-            <li><strong>Total Omzet:</strong> ${formatRp(m.omzet)} dengan <strong>Laba Bersih:</strong> ${formatRp(m.netProfit)} (Margin ${m.netMargin.toFixed(1)}%).</li>
-            <li><strong>Rasio HPP:</strong> ${m.omzet > 0 ? ((m.hpp / m.omzet) * 100).toFixed(1) : 0}% dari omzet. ${m.grossMargin >= 50 ? 'Gross margin Anda sudah sangat kompetitif untuk sektor ' + state.profile.sector + '.' : 'Disarankan meninjau ulang porsi bahan baku atau menaikkan harga jual 5–8% pada produk unggulan.'}</li>
-            <li><strong>Rekomendasi:</strong> Sisihkan minimal 20% dari laba bersih (${formatRp(Math.max(0, m.netProfit * 0.2))}) sebagai dana cadangan kas usaha.</li>
+            <li><strong>Omzet:</strong> ${formatRp(m.omzet)} | <strong>Laba Kotor:</strong> ${formatRp(m.grossProfit)} (${m.grossMargin.toFixed(1)}%).</li>
+            <li><strong>Laba Bersih:</strong> ${formatRp(m.netProfit)} dengan Net Margin <strong>${m.netMargin.toFixed(1)}%</strong>.</li>
+            <li><strong>Saran Praktis:</strong> ${m.netMargin >= 20 ? 'Pertahankan efisiensi HPP dan alokasikan 20% laba bersih untuk cadangan kas.' : 'Evaluasi pos pengeluaran terbesar dan buat paket bundling bermargin tinggi.'}</li>
           </ul>
         `;
       }
-
-      if (lower.includes('produk') || lower.includes('terlaris') || lower.includes('promo')) {
+      if (lower.includes('produk') || lower.includes('laris') || lower.includes('promo')) {
         return `
-          <strong>Strategi Optimasi Produk:</strong>
+          <strong>Strategi Produk & Promosi:</strong>
           <ul>
-            <li>Produk penyumbang omzet terbesar saat ini adalah <strong>${topProd ? topProd[0] + ' (' + formatRp(topProd[1]) + ')' : 'belum tercatat'}</strong>.</li>
-            <li>Buat paket <em>bundling</em> yang menggabungkan produk terlaris dengan produk bermargin tinggi agar rata-rata nilai transaksi (AOV) naik 15–20%.</li>
-            <li>Tampilkan produk juara di posisi paling menonjol pada katalog dan media sosial Anda.</li>
+            <li>Produk penyumbang omzet tertinggi: <strong>${topProd ? `${topProd[0]} (${formatRp(topProd[1])})` : 'belum ada penjualan tercatat'}</strong>.</li>
+            <li>Gunakan produk terlaris sebagai <em>anchor</em> dalam paket bundling agar nilai transaksi rata-rata meningkat.</li>
           </ul>
         `;
       }
-
-      if (lower.includes('stok') || lower.includes('restock') || lower.includes('persediaan')) {
-        const lowNames = m.lowStockProducts.map(p => `${p.name} (sisa ${p.stock})`).join(', ');
+      if (lower.includes('stok') || lower.includes('restock')) {
+        const lowList = m.lowStockProducts.map(p => `${p.name} (sisa ${p.stock})`).join(', ');
         return `
-          <strong>Audit Persediaan & Stok:</strong>
+          <strong>Audit Stok Tersedia:</strong>
           <ul>
-            <li>Total nilai aset stok Anda saat ini sebesar <strong>${formatRp(m.stockValue)}</strong>.</li>
-            <li>${m.lowStockProducts.length > 0 ? `Segera lakukan pengadaan ulang untuk: <strong>${lowNames}</strong> agar tidak kehilangan potensi penjualan.` : 'Seluruh stok produk saat ini berada dalam batas aman di atas stok minimum.'}</li>
+            <li>Nilai aset stok saat ini: <strong>${formatRp(m.stockValue)}</strong>.</li>
+            <li>${m.lowStockProducts.length > 0 ? `Segera lakukan restock untuk: <strong>${lowList}</strong>.` : 'Seluruh stok produk masih berada dalam batas aman.'}</li>
           </ul>
         `;
       }
-
       return `
-        <strong>Rekomendasi Strategis untuk ${state.profile.name}:</strong>
+        <strong>Rekomendasi Pengembangan ${state.profile.name}:</strong>
         <ul>
-          <li>Dengan omzet <strong>${formatRp(m.omzet)}</strong> dan net margin <strong>${m.netMargin.toFixed(1)}%</strong>, fokus utama bulan depan adalah meningkatkan frekuensi pembelian ulang pelanggan lama.</li>
-          <li>Manfaatkan menu <strong>Prediksi Bisnis</strong> untuk mensimulasikan target pertumbuhan 12% dan pastikan stok ${topProd ? topProd[0] : 'produk utama'} selalu terjaga.</li>
-          <li>Gunakan menu <strong>Analisis SWOT</strong> untuk mengevaluasi peluang kolaborasi lokal di ${state.profile.city}.</li>
+          <li>Fokus menjaga ketersediaan stok ${topProd ? topProd[0] : 'produk utama'} dan pantau rasio HPP terhadap omzet (${m.omzet > 0 ? ((m.hpp / m.omzet) * 100).toFixed(1) : 0}%).</li>
+          <li>Gunakan simulasi <strong>Prediksi Bisnis</strong> untuk menargetkan kenaikan omzet 12% pada periode berikutnya.</li>
         </ul>
       `;
     }
 
-    // Laporan Bisnis
+    // ==================== LAPORAN BISNIS ====================
     function renderReportPreview(m) {
       document.getElementById('reportPreviewBox').innerHTML = `
         <div style="border-bottom:1px solid var(--cream-200);padding-bottom:10px;margin-bottom:10px;">
           <strong style="font-size:1rem;color:var(--sage-900);">${state.profile.name}</strong><br>
-          <span style="color:var(--ink-600);font-size:0.78rem;">Pemilik: ${state.profile.owner} • ${state.profile.sector} • ${state.profile.city}</span>
+          <span style="color:var(--ink-600);font-size:0.78rem;">Pemilik: ${state.profile.owner} (${state.profile.email}) • ${state.profile.city}</span>
         </div>
-        <div>• Total Transaksi Tercatat: <strong>${state.transactions.length} transaksi</strong></div>
-        <div>• Total Omzet Penjualan: <strong>${formatRp(m.omzet)}</strong></div>
+        <div>• Total Transaksi: <strong>${state.transactions.length} catatan</strong></div>
+        <div>• Total Omzet: <strong>${formatRp(m.omzet)}</strong></div>
         <div>• Total HPP & Operasional: <strong>${formatRp(m.totalOut)}</strong></div>
-        <div>• Laba Bersih Usaha: <strong style="color:var(--success);">${formatRp(m.netProfit)} (${m.netMargin.toFixed(1)}%)</strong></div>
+        <div>• Laba Bersih: <strong style="color:var(--success);">${formatRp(m.netProfit)} (${m.netMargin.toFixed(1)}%)</strong></div>
         <div>• Nilai Persediaan Akhir: <strong>${formatRp(m.stockValue)} (${state.products.length} SKU)</strong></div>
       `;
     }
@@ -2043,68 +2470,83 @@
       const rows = state.transactions.map(t =>
         `"${t.id}","${t.date}","${t.type}","${t.title.replace(/"/g, '""')}","${t.category}",${t.qty || 1},${t.amount},${t.hppTotal || 0}`
       );
-      triggerDownload(`Laporan-Transaksi-${state.profile.name.replace(/\s+/g, '-')}.csv`, [headers, ...rows].join('
-'), 'text/csv;charset=utf-8;');
+      triggerDownload(`Laporan-Transaksi-${state.profile.name.replace(/\s+/g, '-')}.csv`, [headers, ...rows].join('\n'), 'text/csv;charset=utf-8;');
       showToast('File CSV transaksi berhasil diunduh');
     }
 
     function downloadJSONBackup() {
       triggerDownload(`Backup-GrowBiz-${state.profile.name.replace(/\s+/g, '-')}.json`, JSON.stringify(state, null, 2), 'application/json');
-      showToast('Backup JSON berhasil diunduh');
+      showToast('Cadangan data JSON berhasil diunduh');
     }
 
     function downloadHTMLReport() {
       const m = computeMetrics();
       const doc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Laporan Bisnis - ${state.profile.name}</title>
-      <style>body{font-family:sans-serif;padding:36px;color:#1f2923;max-width:820px;margin:auto}h1{color:#496653}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #ddd;padding:9px;text-align:left}th{background:#eef4f0}</style>
+      <style>body{font-family:sans-serif;padding:36px;color:#1e2822;max-width:840px;margin:auto}h1{color:#496653}table{width:100%;border-collapse:collapse;margin-top:14px;margin-bottom:24px}th,td{border:1px solid #ddd;padding:9px;text-align:left}th{background:#eef4f0}</style>
       </head><body>
       <h1>Laporan Kinerja Bisnis — ${state.profile.name}</h1>
-      <p>Pemilik: ${state.profile.owner} | Bidang: ${state.profile.sector} | Kota: ${state.profile.city}</p><hr>
-      <h2>1. Ringkasan Laba Rugi</h2>
+      <p>Pemilik: ${state.profile.owner} | Email: ${state.profile.email} | Bidang: ${state.profile.sector} | Kota: ${state.profile.city}</p><hr>
+      <h2>1. Laporan Laba Rugi</h2>
       <table>
-        <tr><th>Komponen</th><th>Nilai</th></tr>
-        <tr><td>Total Omzet Penjualan</td><td>${formatRp(m.omzet)}</td></tr>
+        <tr><th>Komponen</th><th>Nominal</th></tr>
+        <tr><td>Omzet Penjualan</td><td>${formatRp(m.omzet)}</td></tr>
         <tr><td>Harga Pokok Penjualan (HPP)</td><td>${formatRp(m.hpp)}</td></tr>
         <tr><td>Laba Kotor</td><td>${formatRp(m.grossProfit)} (${m.grossMargin.toFixed(1)}%)</td></tr>
         <tr><td>Biaya Operasional</td><td>${formatRp(m.opExpense)}</td></tr>
         <tr><td><strong>Laba Bersih</strong></td><td><strong>${formatRp(m.netProfit)} (${m.netMargin.toFixed(1)}%)</strong></td></tr>
       </table>
-      <h2>2. Rincian Transaksi</h2>
+      <h2>2. Rekap Stok Tersedia</h2>
+      <table><tr><th>Produk</th><th>Stok Masuk</th><th>Stok Keluar</th><th>Stok Tersedia</th></tr>
+      ${state.products.map(p => `<tr><td>${p.name}</td><td>${p.stockIn || p.stock}</td><td>${p.stockOut || 0}</td><td>${p.stock}</td></tr>`).join('')}
+      </table>
+      <h2>3. Rincian Transaksi</h2>
       <table><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Nominal</th></tr>
       ${state.transactions.map(t => `<tr><td>${t.date}</td><td>${t.type}</td><td>${t.title}</td><td>${formatRp(t.amount)}</td></tr>`).join('')}
       </table></body></html>`;
-      triggerDownload(`Laporan-Eksekutif-${state.profile.name.replace(/\s+/g, '-')}.html`, doc, 'text/html;charset=utf-8;');
-      showToast('Laporan Eksekutif siap cetak berhasil diunduh');
+      triggerDownload(`Laporan-Lengkap-${state.profile.name.replace(/\s+/g, '-')}.html`, doc, 'text/html;charset=utf-8;');
+      showToast('Laporan bisnis lengkap berhasil diunduh');
     }
 
-    // Profil Bisnis
+    // ==================== PENGATURAN PROFIL ====================
     function fillProfileForm() {
-      document.getElementById('profName').value = state.profile.name || '';
       document.getElementById('profOwner').value = state.profile.owner || '';
+      document.getElementById('profEmail').value = state.profile.email || '';
+      document.getElementById('profName').value = state.profile.name || '';
       document.getElementById('profSector').value = state.profile.sector || 'Kuliner & F&B';
       document.getElementById('profCity').value = state.profile.city || '';
       document.getElementById('profTarget').value = state.profile.target || 0;
-      document.getElementById('profPhone').value = state.profile.phone || '';
       document.getElementById('profDesc').value = state.profile.desc || '';
     }
 
     function saveProfile(e) {
       e.preventDefault();
       state.profile = {
-        name: document.getElementById('profName').value.trim(),
         owner: document.getElementById('profOwner').value.trim(),
+        email: document.getElementById('profEmail').value.trim(),
+        name: document.getElementById('profName').value.trim(),
         sector: document.getElementById('profSector').value,
         city: document.getElementById('profCity').value.trim(),
         target: Number(document.getElementById('profTarget').value) || 0,
-        phone: document.getElementById('profPhone').value.trim(),
         desc: document.getElementById('profDesc').value.trim()
       };
-      saveState();
+      saveWorkspace();
       renderAll();
-      showToast('Profil bisnis berhasil diperbarui');
+      showToast('Pengaturan profil pengguna & bisnis berhasil disimpan');
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedSession = localStorage.getItem(SESSION_KEY);
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          startAuthenticatedSession(parsed);
+          return;
+        } catch {}
+      }
+      switchPublicView('landing');
+      lucide.createIcons();
+    });
   </script>
 </body>
 </html>
